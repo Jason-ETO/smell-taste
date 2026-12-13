@@ -337,7 +337,8 @@ G_O2T[:, TASTES.index("sour")] = 0.0
 G_O2T[CATS.index("citrus"), TASTES.index("sour")] = 1.0
 CP = C * G_O2T
 LAM = 1.0
-H_REL = np.array([0.0 if t2s[tk]["gain"] == "0" else 1.0 for tk in TASTES])  # h_k relative to h_sweet
+H_REL = np.array([0.0 if t2s[tk]["gain"] == "0" else 0.5 if t2s[tk]["gain"].startswith("half") else 1.0
+                  for tk in TASTES])  # h_k relative to h_sweet
 UMAMI_OWN = t2s["umami"]["gain"].startswith("fitted")  # MSG strength fitted on its own
 
 
@@ -452,7 +453,8 @@ FIRST_CHECKS = {"stevenson_caramel_sweet", "stevenson_caramel_sour", "stevenson_
 # and bitterness suppress), Alfaro's lemon sourness (a smell's own main lift wins over its
 # borrowed sweetness) and Pfeiffer's acid on strawberry (acid lifts fruity smells).
 # The clean checks are the later ones minus these.
-GUIDED_CHOICES = {"loi_cocoa_bitter", "loi_cocoa_sour", "alfaro_lemon_sour", "pfeiffer_acid_strawberry"}
+GUIDED_CHOICES = {"loi_cocoa_bitter", "loi_cocoa_sour", "alfaro_lemon_sour", "pfeiffer_acid_strawberry",
+                  "marsh_acid_banana", "hudson_miracle_strawberry"}
 
 
 def fit_model(lam, version="new"):

@@ -323,6 +323,14 @@ K = np.array([[float(sup[tk][src]) for src in TASTES] for tk in TASTES])
 # bitter-smelling odors (data/curated/borrowed_taste_suppression.csv).
 bts = {r["borrowed_taste"]: r["suppresses"] == "yes" for r in read_csv(os.path.join(CUR, "borrowed_taste_suppression.csv"))}
 K = K * np.array([1.0 if bts[src] else 0.0 for src in TASTES])[None, :]
+# ...and only on the tastes such an odor was shown to lower (the holds_back column):
+# borrowed sweetness holds back sourness and bitterness, borrowed bitterness holds back sweetness.
+hold = {r["borrowed_taste"]: set(filter(None, r["holds_back"].split("+")))
+        for r in read_csv(os.path.join(CUR, "borrowed_taste_suppression.csv"))}
+for src in TASTES:
+    for tk in TASTES:
+        if tk not in hold[src]:
+            K[TASTES.index(tk), TASTES.index(src)] = 0.0
 t2s = {r["taste"]: r for r in read_csv(os.path.join(CUR, "taste_to_smell.csv"))}
 GATE = np.zeros((len(CATS), len(TASTES)))
 for k, tk in enumerate(TASTES):
@@ -454,7 +462,10 @@ FIRST_CHECKS = {"stevenson_caramel_sweet", "stevenson_caramel_sour", "stevenson_
 # borrowed sweetness) and Pfeiffer's acid on strawberry (acid lifts fruity smells).
 # The clean checks are the later ones minus these.
 GUIDED_CHOICES = {"loi_cocoa_bitter", "loi_cocoa_sour", "alfaro_lemon_sour", "pfeiffer_acid_strawberry",
-                  "marsh_acid_banana", "hudson_miracle_strawberry"}
+                  "marsh_acid_banana", "hudson_miracle_strawberry",
+                  # the salt misses that led to holding back only shown tastes
+                  "manabe_methylbutanol_salty", "batenburg_sotolon_salty", "xiaoham_heptanal_salty",
+                  "xiaoham_3methylbutanal_salty", "xiaoham_benzaldehyde_salty", "xiaoham_octanal_salty"}
 
 
 def fit_model(lam, version="new"):

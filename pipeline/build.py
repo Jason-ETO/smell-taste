@@ -304,6 +304,7 @@ for name, mat in [("congruence_C.csv", C), ("congruence_signed_pmi.csv", PMI)]:
 # with in recipes (a "phantom" taste, p = C^T s). That phantom taste then suppresses
 # other tastes the way real tastes suppress each other in mixtures (matrix K, from
 # Keast and Breslin 2003), scaled by lam = 1 (K taken at face value, not tuned).
+# Only borrowed sweetness and bitterness suppress, the two with odor evidence.
 # Only citrus smells make a phantom sour taste: sourness meets nearly every fruity,
 # dairy and woody smell in recipes because vinegar, citrus juice and wine are
 # everywhere, and no study found those smells raising sourness.
@@ -316,6 +317,10 @@ L_ODOR = float(np.median(np.linalg.norm(S, axis=1)))  # "moderate" odor = median
 
 sup = {r["target"]: r for r in read_csv(os.path.join(CUR, "taste_suppression.csv"))}
 K = np.array([[float(sup[tk][src]) for src in TASTES] for tk in TASTES])
+# A borrowed taste suppresses others only where an odor study showed it: sweet- and
+# bitter-smelling odors (data/curated/borrowed_taste_suppression.csv).
+bts = {r["borrowed_taste"]: r["suppresses"] == "yes" for r in read_csv(os.path.join(CUR, "borrowed_taste_suppression.csv"))}
+K = K * np.array([1.0 if bts[src] else 0.0 for src in TASTES])[None, :]
 t2s = {r["taste"]: r for r in read_csv(os.path.join(CUR, "taste_to_smell.csv"))}
 GATE = np.zeros((len(CATS), len(TASTES)))
 for k, tk in enumerate(TASTES):

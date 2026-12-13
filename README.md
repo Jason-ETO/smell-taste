@@ -97,6 +97,8 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
 | Held out: onion aroma and vanillin on all five tastes, 2 rises and 8 nulls (Wise and Ledyard 2022) | error 0.21 | error 0.18 |
 | Held out: MSG on onion aroma, no effect (Wise and Ledyard 2022) | predicted +290 percent | predicted 0 (used to set the gate) |
+| Held out: honey aroma raised the sweetness of honey 24 percent (Mulheron 2024) | predicted +14 percent | predicted +15 percent |
+| All 14 held-out smell to taste effects | error 0.18 | error 0.16 |
 
 Both columns use the current foods and data, so only the model differs. The first version's h is on a different scale (it multiplies pairing strengths of about 0.02), so compare the errors, not the gains. The Green 2012 rows now use the paper's own levels (0.56 M sucrose, 0.32 M NaCl, 10 mM citric acid) instead of assumed ones. The model still underpredicts the cherry drink, whose smell is spread over many families. The taste to smell fit rests on 5 nonzero effects from one study and is fragile.
 

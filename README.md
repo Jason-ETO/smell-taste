@@ -31,13 +31,13 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `pipeline/fetch_data.sh` | Downloads the raw data at fixed commits |
 | `pipeline/build.py` | The whole model: vectors, pairing matrix, fit, outputs |
 | `pipeline/build_page.py` | Builds the page from the template, the model and the page text |
-| `data/curated/foods.csv` | 125 foods, with recipe names, FlavorDB entity, USDA food number, and curated free glutamate and organic acid |
+| `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
 | `data/curated/effect_sizes.csv` | The 41 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
-| `data/out/food_vectors.csv` | Smell and taste vectors for the 119 foods kept |
+| `data/out/food_vectors.csv` | Smell and taste vectors for the 147 foods kept |
 | `data/out/congruence_C.csv` | The pairing matrix (positive PMI) |
 | `data/out/congruence_signed_pmi.csv` | The signed PMI, for reference |
 | `data/out/fit_report.csv` | Every effect with its observed value and the first and current model's predictions |
@@ -50,9 +50,10 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | Source | Used for | Licence |
 |---|---|---|
 | FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210. Used through the GitHub repackaging LamborLoki/flavordb-molecules, because the FlavorDB site cannot be reached from the build machine | Aroma molecules per food, odor descriptors, bitter flags | CC BY-NC-SA 3.0, so non commercial use only |
-| Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196, via Pepton21/flavor-network | 56,498 recipes (56,192 used) | Research data |
+| Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196, via Pepton21/flavor-network | 56,498 recipes (56,209 used) | Research data |
 | Abraham et al. 2012, odor detection thresholds, via the Pyrfume data archive | Potency of 155 measured molecules, and the training set for imputation | See Pyrfume |
 | USDA National Nutrient Database, SR28, via alyssaq/usda-sqlite | Sugars, sodium, caffeine, theobromine, total glutamic acid | Public domain |
+| Umami Information Center, Umami in Foods white paper (Table 1), and umamiinfo.com food pages | Free glutamate for 41 foods | Free to read |
 | Low et al. 2017, PLoS One 12:e0188784 | Detection thresholds for salt, citric acid, MSG and caffeine | CC BY |
 
 ## How each piece is built
@@ -67,10 +68,10 @@ The weight is split equally across the smell families that the molecule's descri
 
 **Taste vector.** Each taste is `log2(1 + taste activity value)`, where the activity value is concentration divided by detection threshold:
 
-- sweet: sugars from USDA, with relative sweetness (fructose 1.2, glucose 0.65, maltose 0.4, lactose 0.3), against a sucrose threshold of 0.34 percent
+- sweet: sugars from USDA, with relative sweetness (fructose 1.2, glucose 0.65, maltose 0.4, lactose 0.3), against a sucrose threshold of 0.34 percent. USDA lists only total sugars for many foods (orange, fig, beet, pumpkin), and the first version read those as not sweet at all. Now, when the listed sugars add up to less than 80 percent of total sugars, total sugars count as sucrose
 - salty: sodium from USDA as NaCl, threshold 0.02 percent
 - sour: curated organic acid, threshold 0.015 percent as citric acid
-- umami: curated free glutamate, threshold 0.012 percent as MSG. Where no curated value exists, 0.5 percent of USDA total glutamic acid is taken as free
+- umami: curated free glutamate, threshold 0.012 percent as MSG. The `glutamate_source` column says where each value came from: 33 match the Umami Information Center white paper, 8 match or come from umamiinfo.com, and 20 are approximate. Where no curated value exists, 0.5 percent of USDA total glutamic acid is taken as free
 - bitter: caffeine (threshold 0.007 percent) and theobromine (0.021 percent) from USDA, plus 0.25 threshold units for each BitterDB flagged molecule, scaled by its specificity
 
 **Pairing matrix.** For each recipe, the smell vectors of its foods are summed, and so are the taste vectors. `M` is the sum over recipes of the outer product of the two. `C` is the positive part of the pointwise mutual information of `M`, so a cell is above zero only when that smell family and that taste meet more often than chance.
@@ -80,7 +81,7 @@ The weight is split equally across the smell families that the molecule's descri
 **Gains.** Both gains are least squares fits through the origin on relative effect sizes:
 
 - `g`: observed relative taste change against `((I - K) (C*G)^T s)_k / t_k`, where `s` is the added aroma and `t` the base taste
-- `h`: observed relative aroma change against `(C*gate dt) . p / L`, where `dt` is the added taste, `p` the unit direction of the aroma, and `L` = 7.74 a moderate smell level (the median food smell vector length). `h` is the sugar gain; salt and MSG are given the same gain on savory smells, because the studies give only the direction
+- `h`: observed relative aroma change against `(C*gate dt) . p / L`, where `dt` is the added taste, `p` the unit direction of the aroma, and `L` = 7.16 a moderate smell level (the median food smell vector length). `h` is the sugar gain; salt and MSG are given the same gain on savory smells, because the studies give only the direction
 
 ## What was fitted, and from which studies
 
@@ -88,10 +89,12 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 
 | | First version | Current |
 |---|---|---|
-| g, smell to taste (9 effects) | 3.76, RMSE 0.16, LOO 0.22 | 5.57, RMSE 0.17, LOO 0.22 |
-| h, taste to smell (9 effects) | 64.1, RMSE 0.82, LOO 0.95, R2 below 0 | 129.4, RMSE 0.49, LOO 0.55, R2 0.57 |
+| g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 4.08, RMSE 0.16, LOO 0.22 |
+| h, taste to smell (9 effects) | 56.2, RMSE 0.80, LOO 0.88 | 82.6, RMSE 0.65, LOO 0.95, R2 0.24 |
 | Direction checks, none fitted | 15 of 22 | 17 of 22 |
-| Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +132 percent | predicted +267 percent |
+| Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +171 percent | predicted +252 percent |
+
+Both columns use the current foods and data, so only the model differs. Before the food and sugar fixes, the new taste to smell term did better (RMSE 0.49, LOO 0.55, against 0.82 and 0.95). Counting oranges and other citrus as sweet raised the citrus and sweet pairing, so the model now overpredicts sugar lifting citral, and it still underpredicts the cherry drink. The taste to smell fit therefore rests on 5 nonzero effects from one study and is fragile.
 
 Smell to taste (`g`):
 
@@ -128,14 +131,16 @@ Added in this version, 11 checks:
 - **Positive PMI, with suppression from taste mixing.** Signed PMI gave large, odd suppressions, such as strawberry and vanilla pushing umami down, and it still got the measured suppressions wrong (caramel pairs with sourness in recipes). Suppression now comes from borrowed tastes holding back other tastes, following Stevenson 1999's account that an odor acts like the taste it smells of.
 - **Within-food pairs count.** A food's own smell lifts its own taste, both in `C` and on the page.
 - **Foods with fewer than 8 FlavorDB molecules were dropped:** cream, ham, salmon, molasses, chili and tuna. Maple was dropped earlier for lack of a FlavorDB match.
+- **Foods with a generic FlavorDB smell were dropped.** FlavorDB gives 14 foods the same short generic molecule list (scallion, cream cheese, mozzarella, feta, hazelnut, and among the new foods winter squash, Swiss cheese, chickpea, artichoke, cottage cheese, pistachio, kale, cashew and lentil). Their smell would say nothing about the food, so any food whose smell direction nearly matches 3 or more others is dropped.
+- **42 foods were added**, the most used recipe ingredients that have both a FlavorDB entry and a USDA record, such as zucchini, leek, clam, scallop, squid, blackcurrant, mandarin, fig and passion fruit. 28 were kept after the two rules above.
 - **The page has an effect strength slider.** It scales both gains together, from 0 to 2 times the fitted values, because the fitted taste to smell gain makes large smell shifts.
 
 ## Weakest assumptions
 
 1. Few measured effects back the gains, 9 for `g` and 9 for `h`, and several had an assumed sugar or salt level. Values come from abstracts, theses and summaries, and some percentages were computed by us from rating changes. Some studies did not name the odor, so we picked a smell family.
-2. About 75 percent of molecule to food links (10,857 of 14,500) use an imputed odor threshold, and the imputation explains only about half the variance.
-3. FlavorDB gives presence, not amount. One nominal concentration stands in for every molecule, and its value is arbitrary.
-4. Free glutamate and organic acid amounts are approximate typical values compiled from memory of published tables, not measurements. The theobromine threshold (3 times caffeine) and the BitterDB weight are assumptions.
+2. About 75 percent of molecule to food links (13,644 of 18,324) use an imputed odor threshold, and the imputation explains only about half the variance.
+3. FlavorDB gives presence, not amount. One nominal concentration stands in for every molecule, and its value is arbitrary. No open, downloadable table of aroma molecule amounts per food was reachable from the build machine, so this is unchanged.
+4. Organic acid amounts are approximate typical values, not checked against a table. Free glutamate now has a named source for 41 foods, but those are typical values, not measurements of one sample, and sources disagree (squid is 146 mg per 100 g in the white paper and 20 to 30 on umamiinfo.com). The theobromine threshold (3 times caffeine) and the BitterDB weight are assumptions.
 5. The model is linear with no ceiling, and rating scale changes are treated as if they were in the model's log units.
 6. Suppression strengths come from a qualitative review, not from measurements, and there is no masking within a sense. Salt and MSG are assumed to lift savory aroma as strongly as sugar lifts fruity aroma.
 7. Smell families are coarse. Coffee's roasty sulfur compounds share a family with onion, so the model links coffee to umami.

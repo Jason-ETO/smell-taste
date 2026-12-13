@@ -168,7 +168,7 @@ def compress(x):
 
 
 # ---------------------------------------------------------------- USDA nutrients
-NUT = {"210": "sucrose", "211": "glucose", "212": "fructose", "213": "lactose", "214": "maltose",
+NUT = {"269": "sugars_total", "210": "sucrose", "211": "glucose", "212": "fructose", "213": "lactose", "214": "maltose",
        "307": "sodium_mg", "262": "caffeine_mg", "263": "theobromine_mg", "515": "glutamic_g"}
 wanted = {f["usda_ndb"] for f in foods}
 usda = defaultdict(dict)
@@ -188,9 +188,19 @@ def taste_tav(food, ent_cids):
     n = usda[food["usda_ndb"]]
     tav = dict.fromkeys(TASTES, 0.0)
     detail = {}
-    for sug in ["sucrose", "fructose", "glucose", "maltose", "lactose"]:
-        thr, rel = THR[sug]
-        tav["sweet"] += n.get(sug, 0.0) * rel / thr
+
+    sugars = ["sucrose", "fructose", "glucose", "maltose", "lactose"]
+    listed = sum(n.get(sug, 0.0) for sug in sugars)
+    total = n.get("sugars_total", 0.0)
+    if listed >= 0.8 * total:
+        for sug in sugars:
+            thr, rel = THR[sug]
+            tav["sweet"] += n.get(sug, 0.0) * rel / thr
+        detail["sugar_source"] = "individual sugars"
+    else:
+        # USDA lists only total sugars for many foods (orange, fig, beet): count them as sucrose
+        tav["sweet"] = total / THR["sucrose"][0]
+        detail["sugar_source"] = "total sugars as sucrose"
     nacl = n.get("sodium_mg", 0.0) * 2.54 / 1000.0
     tav["salty"] = nacl / THR["sodium chloride"][0]
     acid = float(food["organic_acid_g_100g"] or 0.0)
@@ -237,6 +247,16 @@ for fd in foods:
                  **{f"t_{k}": round(float(x), 3) for k, x in zip(TASTES, t)},
                  **{f"tav_{k}": round(float(x), 1) for k, x in zip(TASTES, tavs)}})
 S = np.array(S); T = np.array(T)
+# FlavorDB gives about 14 foods (most cheeses, several nuts and legumes) only one shared
+# generic molecule list, so their smell says nothing about the food. Drop any food whose
+# smell direction is nearly identical (cosine > 0.995) to that of 3 or more other foods.
+U = S / np.linalg.norm(S, axis=1, keepdims=True)
+generic = ((U @ U.T) > 0.995).sum(axis=1) >= 4      # counts itself
+for i in np.where(generic)[0]:
+    log(f"  dropped {kept[i]['id']}: generic FlavorDB smell profile")
+keep_idx = np.where(~generic)[0]
+S, T = S[keep_idx], T[keep_idx]
+kept = [kept[i] for i in keep_idx]; rows = [rows[i] for i in keep_idx]
 SMELL_SCALE = 10.0 / float(np.percentile(S, 99))   # put smells on a 0-10 scale like tastes
 S = S * SMELL_SCALE
 for r, s in zip(rows, S):

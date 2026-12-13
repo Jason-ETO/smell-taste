@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="title">Smell and taste mixer</title>
-<meta name="claude:search" content="An interactive explainer of how smell and taste change each other. Pick two foods and watch their five basic tastes and fifteen smell families shift as each sense pushes on the other, with bars split by which food caused the shift. It also shows the recipe-based pairing matrix, the fitted strengths with the studies behind them, and the main caveats. Like a flavour pairing chart combined with a small sensory model.">
+<meta name="claude:search" content="An interactive explainer of how smell and taste change each other. Pick two foods and watch their five basic tastes and fifteen smell families shift as each sense pushes on the other, with bars split by which food caused the shift. It also shows the recipe-based pairing matrix, the fitted strengths with the studies behind them, and the main caveats. Like a flavour pairing chart combined with a small sensory model, in English or Simplified Chinese.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
@@ -108,7 +108,7 @@ footer{border-top:1px solid var(--line)}
 <h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
 <div class="steps">
 <div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
-<div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
+<div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,209 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
 <div><h3 data-i18n="how.step3.title">3. Let each sense push</h3><p data-i18n="how.step3.text">A smell acts like a little of the tastes it usually comes with, and that borrowed taste lifts its own taste and holds back others, the way sugar softens sourness and bitterness in a real mix. Only citrus smells borrow sourness. A taste lifts aroma only where studies found it: sugar lifts the smells it pairs with, salt and MSG lift savory smells, sour and bitter lift none. The strengths g and h are fitted to published sensory studies.</p></div>
 </div>
 <p><span class="eq" data-i18n="how.eqTaste">taste' = taste + g · (I - K) Cᵀ smell</span><br><span class="eq" data-i18n="how.eqSmell">smell' = smell + H taste,  H = h · C, only where evidence allows</span></p>
@@ -138,7 +138,7 @@ footer{border-top:1px solid var(--line)}
 <li data-i18n="caveats.1">Measured effects are still few, about 20, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts, theses and summaries, and we converted some rating changes to percentages ourselves. Some studies did not name their odor, so we picked the closest smell family.</li>
 <li data-i18n-html="caveats.2">About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
 <li data-i18n="caveats.3">FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
-<li data-i18n="caveats.4">Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
+<li data-i18n="caveats.4">Organic acid amounts are approximate typical values we curated. Free glutamate has a named source for 41 foods, but those are typical values, not measurements of one sample. Bitterness from compound lists uses an assumed weight.</li>
 <li data-i18n="caveats.5">The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
 <li data-i18n="caveats.6">Suppression comes only from borrowed tastes holding back other tastes, with strengths read from a review rather than measured. Real foods are not masked within a sense, so the sugar in a food does not soften its own sourness here.</li>
 <li data-i18n="caveats.7">Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>

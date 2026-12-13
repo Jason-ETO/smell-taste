@@ -305,7 +305,8 @@
   "molecule.5283324": "(E)-2-Octenal",
   "molecule.1549778": "Geranyl acetone",
   "molecule.31276": "Isoamyl acetate (banana)",
-  "molecule.26447": "Menthone (mint)"
+  "molecule.26447": "Menthone (mint)",
+  "molecule.31260": "3-Methyl-1-butanol"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
@@ -612,6 +613,7 @@
   "molecule.5283324": "(E)-2-辛烯醛",
   "molecule.1549778": "香叶基丙酮",
   "molecule.31276": "乙酸异戊酯（香蕉）",
-  "molecule.26447": "薄荷酮（薄荷）"
+  "molecule.26447": "薄荷酮（薄荷）",
+  "molecule.31260": "3-甲基-1-丁醇"
  }
 }

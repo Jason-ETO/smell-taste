@@ -35,7 +35,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
-| `data/curated/effect_sizes.csv` | The 162 published effects used to fit and check the model, with sources |
+| `data/curated/effect_sizes.csv` | The 163 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
@@ -93,8 +93,8 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 |---|---|---|
 | g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 3.32, RMSE 0.16, LOO 0.21 |
 | h, taste to smell (9 effects) | 51.2, RMSE 0.78, LOO 0.87 | 1.44, RMSE 0.59, LOO 0.71, R2 0.37 |
-| Direction checks, none fitted | 78 of 104 | 74 of 104 |
-| Of those, clean checks: added after the first version and used for no model choice | 66 of 87 | 61 of 87 |
+| Direction checks, none fitted | 79 of 105 | 75 of 105 |
+| Of those, clean checks: added after the first version and used for no model choice | 67 of 88 | 62 of 88 |
 | Of those, measured decreases | 2 of 25 | 7 of 25 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
@@ -123,7 +123,7 @@ Taste to smell (`h`), all from Green, Nachtigal, Hammond and Lim 2012, Chemical 
 - Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty smells and acid lifts none.
 - Held out, not fitted: sucrose in vanilla custard raised vanilla flavour about 10-fold (0.95 log units), from below barely detectable. Both versions underpredict it.
 
-Direction checks, not fitted (74 of 104 right, first version 78 of 104). The 11 from the first version:
+Direction checks, not fitted (75 of 105 right, first version 79 of 105). The 11 from the first version:
 
 - Right now and before: caramel and strawberry aroma raise sweetness (Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627); vanilla raises sweetness (Labbe et al. 2006, Food Quality and Preference); fish aroma raises saltiness (Nasri et al. 2011); methional and dimethyl trisulfide raise saltiness (Gao et al. 2022, Foods 11(15):2260).
 - Fixed by suppression: caramel lowers sourness (Stevenson 1999); citral lowers saltiness (Green 2012).
@@ -152,7 +152,7 @@ Added after that, 28 more checks and 16 held-out sizes:
 - Alfaro, Crowder, Sarma, Arthur and Pepino 2021, Chemical Senses 46:bjab026: without a nose clip, sucrose with strawberry extract tasted sweeter and coffee more bitter (both right), and citric acid with lemon extract more sour (wrong at first, because lemon's smell borrowed more sweetness than sourness, and the borrowed sweetness held sourness back). A smell family's borrowed taste now holds back only tastes the family goes with less, so citrus no longer holds back its own sourness. Right now; this check guided that rule, so it no longer counts as a test. The rule changed no other check.
 - Shan, Pu, Cao, Shi, Li, Xiong, Li, Sun and Zhang 2024, Food Chemistry: X 22:101339: six yeast extract odorants raised the saltiness of 5 g/L NaCl: 2-methylpyrazine, 2,6-dimethylpyrazine, 2-methyl-3-furanthiol, furfuryl mercaptan, thiazole and 4-methylpentanoic acid (all 6 right in both versions). Here 2,6-dimethylpyrazine raised saltiness, while Gao 2022 found it lowered saltiness at its highest level.
 
-Added last, after every model choice above, as a fresh test (32 of 54 right now and 37 of 54 in the first version, plus twenty-three held-out sizes):
+Added last, after every model choice above, as a fresh test (33 of 55 right now and 38 of 55 in the first version, plus twenty-three held-out sizes):
 
 - King, Duineveld, Arents, Meyners, Schroff and Soekhai 2007, Food Quality and Preference 18:286: raising sugar from 8 to 12 Brix in apple and orange drinks raised fruity aroma (right) and lowered green aroma (wrong: sugar has no way to lower a smell).
 - Arvisenet et al. 2018, Food Quality and Preference: in model wines, raising sugar from 5 to 80 g/L raised fruity aroma (right).
@@ -186,12 +186,13 @@ Added last, after every model choice above, as a fresh test (32 of 54 right now 
 - Wang, Zhang and Adhikari 2019, Foods 8:71: adding 0.1 percent MSG to a chicken soup raised its chicken flavor, 2.2 points on a 10-point difference scale (right in both versions; the current version predicts +11 percent, the first +143 percent). Together with Nishimura's 2.5-fold rise, this suggests MSG's lift on meaty aroma sits between the two versions.
 - Singh et al. 2025, Measurement: Food 20:100264: in a peach drink with added turmeric and green tea extract, raising sugar from 5 to 15 percent cut turmeric aroma by half and turmeric flavor by a third (wrong in both versions, which predict rises of 64 and 43 percent). It joins King, Gous and Tsitlakidou below: sugar can lower a smell that clashes with sweetness, which the model cannot do.
 - Alfaro, Crowder, Sarma, Arthur and Pepino 2021, Chemical Senses 46:bjab026, read again for its Figure 5: with a fixed amount of fruit extract, more sucrose raised the smell of strawberry and more citric acid raised the smell of lemon (both right in both versions; the current version predicts +81 and +7 percent, the first +44 and +120). More salt in a vegetable broth was not reported to change its smell, and the coffee result mixes more caffeine with more coffee aroma, so neither was used.
+- Greis, Kukkonen, Lampi, Seppa, Partanen and Sandell 2022, Foods 11:2030: vanilla aroma made a plant-based oat yogurt taste sweeter, and a nose clip took the rise away (right in both versions). The sugar level was assumed.
 
 Three of these fresh studies (King, Gous, Tsitlakidou) agree that more sugar lowers sharp green or citrus notes in fruit drinks, while Veldhuizen and Lim found sugar raised lemon and citral. The model can only let sugar lift a smell it pairs with, so it misses the drops; we left that as is rather than add a rule chosen after seeing these checks.
 
 Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 25 measured decreases, the current model gets 7 right and the first version 2 (both from miracle fruit, below). The price is 9 increases that the first version got right: chocolate's sourness (Loi 2025), 3-methyl-1-butanol's saltiness (Manabe 2020), sotolon's saltiness (Batenburg), four dry-cured ham odorants' saltiness (Xiao 2024) and vanilla's bitterness in a milk drink (Labbe 2006), held back by borrowed sweetness, and vanillin's sourness (Green 2012), since vanilla no longer lends sourness. Herbs raising saltiness (Kohri 2020) is missed by both versions.
 
-Which settings were chosen after seeing checks: only borrowed sweetness and bitterness suppress (after the cocoa checks, Labbe 2006 and Loi 2025); salt and MSG lift only meaty smells (after Wise's MSG on onion, a held-out size); a smell's own main lift wins (after Alfaro's lemon); acid lifts fruity smells (after Pfeiffer's acid), at half sugar's strength (after Marsh's acid lowering the banana note of kiwifruit and miracle fruit on strawberry; it also brought Lim's held-out citric acid on coffee from +10 to +5 percent, where no change was found). Kohri's and Manabe's misses were also in view when the lemon rule was chosen; it changed neither. Leaving out the checks that guided a choice and the 11 from the first version leaves 87 clean checks: the current version gets 61 and the first version 66. The suppression scale `lam` was fixed at 1 before any of these checks; 0.5 scores the same.
+Which settings were chosen after seeing checks: only borrowed sweetness and bitterness suppress (after the cocoa checks, Labbe 2006 and Loi 2025); salt and MSG lift only meaty smells (after Wise's MSG on onion, a held-out size); a smell's own main lift wins (after Alfaro's lemon); acid lifts fruity smells (after Pfeiffer's acid), at half sugar's strength (after Marsh's acid lowering the banana note of kiwifruit and miracle fruit on strawberry; it also brought Lim's held-out citric acid on coffee from +10 to +5 percent, where no change was found). Kohri's and Manabe's misses were also in view when the lemon rule was chosen; it changed neither. Leaving out the checks that guided a choice and the 11 from the first version leaves 88 clean checks: the current version gets 62 and the first version 67. The suppression scale `lam` was fixed at 1 before any of these checks; 0.5 scores the same.
 
 The two versions disagree on 22 direction checks: the current one alone gets 9 right (mostly decreases: Isogai's sweet and bitter odors, Gous's grapefruit aroma on bitterness, Stevenson's caramel on sourness, Green's citral on saltiness, Frank's chocolate on sourness and lemon on bitterness, plus miracle fruit on strawberry and tomato) and the first version alone gets 13 (four of Xiao's ham odorants and Batenburg's sotolon on saltiness, Labbe's vanilla on the bitterness of a milk drink, Green's vanillin and Loi's chocolate on sourness, Manabe's soy sauce alcohol on saltiness, Gous's naringin on grapefruit aroma, Marsh's acid on the lemon note of kiwifruit, miracle fruit on lemon and vinegar). That split leans to the first version but is no real difference (sign test p = 0.52). Where the current version is clearly better is the held-out sizes, above all the taste to smell ones, where the first version predicted large lifts that were not there.
 

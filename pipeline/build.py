@@ -338,6 +338,7 @@ G_O2T[CATS.index("citrus"), TASTES.index("sour")] = 1.0
 CP = C * G_O2T
 LAM = 1.0
 H_REL = np.array([0.0 if t2s[tk]["gain"] == "0" else 1.0 for tk in TASTES])  # h_k relative to h_sweet
+UMAMI_OWN = t2s["umami"]["gain"].startswith("fitted")  # MSG strength fitted on its own
 
 
 def odor_stimulus(kind, ref):
@@ -465,11 +466,17 @@ def fit_model(lam, version="new"):
         Hm = (C > 0) * GATE * H_REL
     yg = [r["observed"] for r in o2t_fit]
     bg = lsq(Xg, yg)
-    Xh = [[t2o_term(r, Hm)] for r in t2o_fit]
+    # MSG gets its own strength when taste_to_smell.csv says so: one more column,
+    # fitted only on the MSG effects.
+    Hu = np.zeros_like(Hm)
+    if version != "old" and UMAMI_OWN:
+        ku = TASTES.index("umami")
+        Hu[:, ku] = Hm[:, ku]; Hm = Hm.copy(); Hm[:, ku] = 0.0
+    Xh = [[t2o_term(r, Hm), t2o_term(r, Hu)] for r in t2o_fit]
     yh = [r["observed"] for r in t2o_fit]
     bh = lsq(Xh, yh)
-    m = {"lam": lam, "g": float(bg[0]), "h": float(bh[0]), "Hm": Hm,
-         "version": version}
+    m = {"lam": lam, "g": float(bg[0]), "h": float(bh[0]), "h_umami": float(bh[1]) if UMAMI_OWN else float(bh[0]),
+         "Hm": Hm, "H": Hm * bh[0] + Hu * bh[1], "version": version}
     m["fit_g"] = {**stats(yg, np.asarray(Xg) @ bg), "n": len(yg), "loo_rmse": loo(Xg, yg)}
     m["fit_h"] = {**stats(yh, np.asarray(Xh) @ bh), "n": len(yh), "loo_rmse": loo(Xh, yh)}
     return m
@@ -480,7 +487,7 @@ def predict(m, r):
         if m["version"] == "old":
             return m["g"] * o2t_terms(r, 0.0, C)[0]
         return m["g"] * o2t_terms(r, m["lam"])[0]
-    return m["h"] * t2o_term(r, m["Hm"])
+    return t2o_term(r, m["H"])
 
 
 def sign_ok(m, r):
@@ -511,7 +518,7 @@ for r in holdout:
     log(f"holdout {r['id']}: observed {r['observed']}, old {predict(old, r):.2f}, new {predict(new, r):.2f}")
 
 g_val, h_val = new["g"], new["h"]
-H = new["Hm"] * h_val                       # 15 x 5, taste to smell
+H = new["H"]                                 # 15 x 5, taste to smell
 E = o2t_matrix(LAM)                          # 15 x 5, smell to taste per unit g (signed)
 n_ok, n_checks = score(new)
 gains = {"g": {"value": g_val, **new["fit_g"]},

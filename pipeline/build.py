@@ -304,14 +304,16 @@ for name, mat in [("congruence_C.csv", C), ("congruence_signed_pmi.csv", PMI)]:
 # with in recipes (a "phantom" taste, p = C^T s). That phantom taste then suppresses
 # other tastes the way real tastes suppress each other in mixtures (matrix K, from
 # Keast and Breslin 2003), scaled by lam = 1 (K taken at face value, not tuned).
-# Only borrowed sweetness and bitterness suppress, the two with odor evidence.
+# Only borrowed sweetness and bitterness suppress, the two with odor evidence, and a
+# family's borrowed taste holds back only tastes that family goes with less (see
+# o2t_matrix), so a smell's own main lift is not cancelled.
 # Only citrus smells make a phantom sour taste: sourness meets nearly every fruity,
 # dairy and woody smell in recipes because vinegar, citrus juice and wine are
 # everywhere, and no study found those smells raising sourness.
-#   t' = t + g * (I - lam*K) (C*G)^T s
+#   t' = t + g * E^T s,  E = o2t_matrix(lam), which is (C*G) (I - lam*K)^T before the rule
 # Taste to smell. Only the pairs with evidence lift aroma: sugar lifts every smell it
-# pairs with in recipes, salt and MSG lift savory smells only, sour and bitter lift
-# nothing (data/curated/taste_to_smell.csv).
+# pairs with in recipes, salt and MSG lift savory smells only, acid lifts fruity smells
+# only, bitter lifts nothing (data/curated/taste_to_smell.csv).
 #   s' = s + H t,  H[j,k] = h_k * C[j,k] * gate[j,k]
 L_ODOR = float(np.median(np.linalg.norm(S, axis=1)))  # "moderate" odor = median food smell strength (vector length)
 
@@ -380,11 +382,25 @@ for e in effects:
     recs.append(rec)
 
 
+def o2t_matrix(lam, Cm=None):
+    """15 x 5: change of each taste per unit g from one unit of each smell family.
+    Each family lends the tastes it goes with (row of Cm). Its borrowed sweetness or
+    bitterness then holds back another taste (lam * K), but only a taste that the
+    family goes with less than the one holding it back, so a smell's own main lift
+    wins: citrus goes with sourness more than sweetness, so lemon's citrus smell
+    raises sourness instead of its borrowed sweetness holding sourness back.
+      supp[f, k] = lam * sum_j K[k, j] * lift[f, j] * [lift[f, j] > lift[f, k]]"""
+    Cm = CP if Cm is None else Cm
+    lift = Cm
+    dom = lift[:, None, :] > lift[:, :, None]            # [f, k, j]: j outranks k in family f
+    supp = lam * np.einsum("kj,fj,fkj->fk", K, lift, dom)
+    return lift - supp
+
+
 def o2t_terms(r, lam, Cm=None):
     """Relative change of the target taste per unit g (specific) and per unit a (general)."""
-    Cm = CP if Cm is None else Cm
     k = r["k"]
-    spec = ((np.eye(len(TASTES)) - lam * K) @ (Cm.T @ r["s0"]))[k] / r["t0"][k]
+    spec = (o2t_matrix(lam, Cm).T @ r["s0"])[k] / r["t0"][k]
     return float(spec), float(np.linalg.norm(r["s0"]) / L_ODOR)
 
 
@@ -427,6 +443,12 @@ holdout = [r for r in recs if r["use"] == "holdout"]
 FIRST_CHECKS = {"stevenson_caramel_sweet", "stevenson_caramel_sour", "stevenson_strawberry_sweet",
                 "stevenson_maltol_sweet", "labbe_vanilla_sweet", "labbe_cocoa_bitter", "nasri_sardine_salty",
                 "gao_methional_salty", "gao_dmts_salty", "green_vanillin_sour", "green_citral_salty"}
+# Later checks that were seen before a model choice and guided it, so they no longer
+# test the model: Labbe's cocoa bitterness and Loi's cocoa checks (only borrowed sweetness
+# and bitterness suppress), Alfaro's lemon sourness (a smell's own main lift wins over its
+# borrowed sweetness) and Pfeiffer's acid on strawberry (acid lifts fruity smells).
+# The clean checks are the later ones minus these.
+GUIDED_CHOICES = {"loi_cocoa_bitter", "loi_cocoa_sour", "alfaro_lemon_sour", "pfeiffer_acid_strawberry"}
 
 
 def fit_model(lam, version="new"):
@@ -474,12 +496,14 @@ def score(m, ids=None):
 old = fit_model(0.0, "old")
 new = fit_model(LAM)
 later = {r["id"] for r in checks} - FIRST_CHECKS
+clean = later - GUIDED_CHOICES
 log(f"old model: g = {old['g']:.3f} (RMSE {old['fit_g']['rmse']:.3f}, LOO {old['fit_g']['loo_rmse']:.3f}), "
     f"h = {old['h']:.1f} (RMSE {old['fit_h']['rmse']:.3f}, LOO {old['fit_h']['loo_rmse']:.3f}); "
     f"checks first {score(old, FIRST_CHECKS)}, later {score(old, later)}")
 log(f"new model: lam = {LAM}, g = {new['g']:.3f} (RMSE {new['fit_g']['rmse']:.3f}, "
     f"LOO {new['fit_g']['loo_rmse']:.3f}), h_sweet = {new['h']:.1f} (RMSE {new['fit_h']['rmse']:.3f}, "
     f"LOO {new['fit_h']['loo_rmse']:.3f}); checks first {score(new, FIRST_CHECKS)}, later {score(new, later)}")
+log(f"clean checks (later, guided no choice): new {score(new, clean)}, old {score(old, clean)}")
 for l in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0):
     mm = fit_model(l)
     log(f"   lam {l}: g {mm['g']:.2f} RMSE {mm['fit_g']['rmse']:.3f} first {score(mm, FIRST_CHECKS)} later {score(mm, later)}")
@@ -488,7 +512,7 @@ for r in holdout:
 
 g_val, h_val = new["g"], new["h"]
 H = new["Hm"] * h_val                       # 15 x 5, taste to smell
-E = CP @ (np.eye(len(TASTES)) - LAM * K).T   # 15 x 5, smell to taste per unit g (signed)
+E = o2t_matrix(LAM)                          # 15 x 5, smell to taste per unit g (signed)
 n_ok, n_checks = score(new)
 gains = {"g": {"value": g_val, **new["fit_g"]},
          "h": {"value": h_val, **new["fit_h"]}, "lam": {"value": LAM}}
@@ -502,7 +526,8 @@ with open(os.path.join(OUT, "fit_report.csv"), "w", newline="") as f:
         so = sn = cs = ""
         if r["use"] == "direction":
             so, sn = sign_ok(old, r), sign_ok(new, r)
-            cs = "tuning" if r["id"] in FIRST_CHECKS else "held out"
+            cs = ("first version" if r["id"] in FIRST_CHECKS else
+                  "guided a choice" if r["id"] in GUIDED_CHOICES else "clean")
         r["predicted"] = predict(new, r); r["predicted_old"] = predict(old, r)
         if r["use"] == "direction":
             r["sign_ok"] = sn; r["sign_ok_old"] = so; r["check_set"] = cs
@@ -538,6 +563,7 @@ model = {
              "direction_checks": len(checks), "direction_checks_ok_old": score(old)[0],
              "first_checks": score(new, FIRST_CHECKS), "later_checks": score(new, later),
              "first_checks_old": score(old, FIRST_CHECKS), "later_checks_old": score(old, later),
+             "clean_checks": score(new, clean), "clean_checks_old": score(old, clean),
              "old": {"g": round(old["g"], 4), "h": round(old["h"], 3), "g_rmse": round(old["fit_g"]["rmse"], 4),
                      "g_loo": round(old["fit_g"]["loo_rmse"], 4), "h_rmse": round(old["fit_h"]["rmse"], 4),
                      "h_loo": round(old["fit_h"]["loo_rmse"], 4)}},

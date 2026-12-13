@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smell and taste mixer</title>
+<title data-i18n="title">Smell and taste mixer</title>
 <meta name="claude:search" content="An interactive explainer of how smell and taste change each other. Pick two foods and watch their five basic tastes and fifteen smell families shift as each sense pushes on the other, with bars split by which food caused the shift. It also shows the recipe-based pairing matrix, the fitted strengths with the studies behind them, and the main caveats. Like a flavour pairing chart combined with a small sensory model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap">
@@ -16,8 +16,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.05;margin:0 0 .4em}
 h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:22ch}
 h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;max-width:28ch}
 h3{font-size:19px;font-weight:800;margin-top:1.2em}
@@ -62,7 +62,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:15px;overflow-wrap:anywh
 .hm thead th{text-align:center}
 .hm td{width:64px;height:30px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid var(--bg)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:16px 0}
-.fig b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,sans-serif}
+.fig b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
 .fig span{display:block;font-size:15px;margin-top:6px;max-width:34ch}
 .fig.hl b{background:var(--sun);color:var(--sunink);display:inline-block;padding:2px 10px;border-radius:6px}
 table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
@@ -72,6 +72,12 @@ table.t td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .small{font-size:14px;color:var(--mut)}
 footer{border-top:1px solid var(--line)}
+.lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.lang:hover{background:var(--card)}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{line-height:1.3}
+:lang(zh) h1{max-width:15em}:lang(zh) h2{max-width:18em}
+:lang(zh) p,:lang(zh) .lede,:lang(zh) ul{max-width:40em}
+:lang(zh) .fig span{max-width:20em}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
 .row{grid-template-columns:7.5em minmax(0,1fr) 5.6em;font-size:14px}}
 </style>
@@ -79,89 +85,132 @@ footer{border-top:1px solid var(--line)}
 </head>
 <body>
 <section class="band hero"><div class="in">
-<h1>Smell and taste lift each other along the pairings cooks already use</h1>
-<p class="lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
+<button type="button" class="lang" id="lang" lang="zh-Hans">中文</button>
+<h1 data-i18n="hero.title">Smell and taste lift each other along the pairings cooks already use</h1>
+<p class="lede" data-i18n="hero.lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
 <div class="ctl">
-<div><label for="fa">Food A</label><select id="fa"></select></div>
-<div><label for="fb">Food B</label><select id="fb"></select></div>
-<div><label for="mix">Share of food A: <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
-<div><label for="str">Effect strength: <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
+<div><label for="fa" data-i18n="ctl.foodA">Food A</label><select id="fa"></select></div>
+<div><label for="fb" data-i18n="ctl.foodB">Food B</label><select id="fb"></select></div>
+<div><label for="mix"><span data-i18n="ctl.share">Share of food A:</span> <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
+<div><label for="str"><span data-i18n="ctl.strength">Effect strength:</span> <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
 </div>
 <div class="pre" id="pre"></div>
 <div class="panels">
-<div class="panel"><h3>Taste</h3><p class="unit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
-<div class="panel"><h3>Smell</h3><p class="unit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
+<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><p class="unit" data-i18n="panel.tasteUnit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
+<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
 </div>
-<div class="key"><span style="--c:var(--base)">Mix before any interaction</span><span style="--c:var(--a)" id="ka">Shift caused by food A</span><span style="--c:var(--b)" id="kb">Shift caused by food B</span></div>
+<div class="key"><span style="--c:var(--base)" data-i18n="key.base">Mix before any interaction</span><span style="--c:var(--a)" id="ka" data-i18n="key.shiftA">Shift caused by food A</span><span style="--c:var(--b)" id="kb" data-i18n="key.shiftB">Shift caused by food B</span></div>
 <p class="read" id="read"></p>
 </div></section>
 
 <section class="band"><div class="in">
-<h2>Each sense nudges the other along familiar pairings</h2>
+<h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
 <div class="steps">
-<div><h3>1. Describe each food</h3><p>Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
-<div><h3>2. Learn which pairs belong</h3><p>Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
-<div><h3>3. Let each sense push</h3><p>A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.</p></div>
+<div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
+<div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
+<div><h3 data-i18n="how.step3.title">3. Let each sense push</h3><p data-i18n="how.step3.text">A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.</p></div>
 </div>
-<p><span class="eq">taste' = taste + g · Cᵀ smell</span><br><span class="eq">smell' = smell + h · C taste</span></p>
-<h3>The pairing matrix C</h3>
-<p class="small">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
+<p><span class="eq" data-i18n="how.eqTaste">taste' = taste + g · Cᵀ smell</span><br><span class="eq" data-i18n="how.eqSmell">smell' = smell + h · C taste</span></p>
+<h3 data-i18n="how.matrix">The pairing matrix C</h3>
+<p class="small" data-i18n="how.matrixNote">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
 <div class="scroll"><table class="hm" id="hm"></table></div>
 </div></section>
 
 <section class="band" style="background:var(--line)"><div class="in">
-<h2>The fitted strengths rest on a handful of studies</h2>
+<h2 data-i18n="fit.title">The fitted strengths rest on a handful of studies</h2>
 <div class="figs">
-<div class="fig hl"><b id="gv"></b><span>g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change.</span></div>
-<div class="fig hl"><b id="hv"></b><span>h, taste to smell. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span>. Large because sugar can double rated aroma.</span></div>
-<div class="fig"><b id="dv"></b><span>Direction checks right. All misses are suppressions, which this model cannot produce.</span></div>
+<div class="fig hl"><b id="gv"></b><span data-i18n-html="fit.g">g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change.</span></div>
+<div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span>. Large because sugar can double rated aroma.</span></div>
+<div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right. All misses are suppressions, which this model cannot produce.</span></div>
 </div>
-<h3>Measured effects used in the fit</h3>
+<h3 data-i18n="fit.measuredTitle">Measured effects used in the fit</h3>
 <div class="scroll"><table class="t stack" id="ft"></table></div>
-<h3>Direction checks, not fitted</h3>
+<h3 data-i18n="fit.dirTitle">Direction checks, not fitted</h3>
 <div class="scroll"><table class="t stack" id="dt"></table></div>
 </div></section>
 
 <section class="band"><div class="in">
-<h2>Read the numbers as a sketch, not a prediction</h2>
+<h2 data-i18n="caveats.title">Read the numbers as a sketch, not a prediction</h2>
 <ul>
-<li>Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.</li>
-<li>About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
-<li>FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
-<li>Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
-<li>The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
-<li>Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.</li>
-<li>Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
-<li>Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.</li>
-<li>About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
+<li data-i18n="caveats.1">Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.</li>
+<li data-i18n-html="caveats.2">About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
+<li data-i18n="caveats.3">FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
+<li data-i18n="caveats.4">Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
+<li data-i18n="caveats.5">The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
+<li data-i18n="caveats.6">Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.</li>
+<li data-i18n="caveats.7">Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
+<li data-i18n="caveats.8">Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.</li>
+<li data-i18n="caveats.9">About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
 </ul>
-<h3>Sources</h3>
+<h3 data-i18n="sources.title">Sources</h3>
 <ul class="small">
-<li>Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
-<li>Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
-<li>Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.</li>
-<li>Taste compound levels: USDA National Nutrient Database, SR28.</li>
-<li>Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
-<li>Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
+<li data-i18n="sources.1">Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
+<li data-i18n="sources.2">Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
+<li data-i18n="sources.3">Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.</li>
+<li data-i18n="sources.4">Taste compound levels: USDA National Nutrient Database, SR28.</li>
+<li data-i18n="sources.5">Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
+<li data-i18n="sources.6">Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
 </ul>
 </div></section>
-<footer class="band small"><div class="in">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
+<footer class="band small"><div class="in" data-i18n-html="footer">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
 
 <script id="model" type="application/json">__MODEL__</script>
+<script id="i18n" type="application/json">__I18N__</script>
 <script>
 {
+/* ---- Language support: English (en) and Simplified Chinese (zh) -------------
+ All page text lives in web/i18n.json, shaped {"en": {key: text}, "zh": {key: text}}.
+ pipeline/build_page.py embeds it in the <script id="i18n"> tag, next to the model.
+
+ - Static text: an element with data-i18n="key" gets its text set from the file.
+   data-i18n-html="key" sets its HTML instead; use it only when the text holds
+   markup, such as an empty <span id="..."> that the code below fills with a number.
+   The English text also stays in the HTML, so the page reads fine before JS runs.
+ - Text built in code: t('key') returns the text in the chosen language, falling
+   back to English, then to the key itself. tf('key', {name: value}) also fills
+   {name} slots. Escape values with esc() before passing them when the result
+   goes into innerHTML.
+ - Data labels: "food.<id>", "taste.<name>", "smell.<category>" (full label),
+   "smellword.<category>" (short word used inside sentences) and
+   "molecule.<PubChem CID>". A food or smell family that i18n.json does not list
+   yet shows its English label from the model in both languages.
+
+ To add a string: add the same key to "en" and to "zh" in web/i18n.json, then put
+ data-i18n="key" on the element (or call t('key') in code), and rebuild with
+ python3 -I pipeline/build_page.py.
+------------------------------------------------------------------------------ */
 const M=JSON.parse(document.getElementById('model').textContent);
-const T=M.tastes,S=M.smells,SL=M.smell_labels,C=M.C,F=M.foods;
-const TL=['Sweet','Sour','Salty','Bitter','Umami'];
+const I=JSON.parse(document.getElementById('i18n').textContent);
+const T=M.tastes,S=M.smells,C=M.C,F=M.foods;
+// The model's English labels fill any data label that i18n.json does not list.
+F.forEach(f=>{I.en['food.'+f.id]??=f.label});
+S.forEach((s,j)=>{I.en['smell.'+s]??=M.smell_labels[j];I.en['smellword.'+s]??=s});
+// Chosen language: a saved choice, else Chinese if the browser asks for it, else English.
+// Storage can throw inside a sandboxed iframe, so every access is wrapped.
+let saved=null;try{saved=localStorage.getItem('st-lang')}catch(e){}
+let lang=(saved==='en'||saved==='zh')?saved:(/^zh/i.test(navigator.language||'')?'zh':'en');
+const has=k=>k in I.en||k in I[lang];
+const t=k=>I[lang][k]??I.en[k]??k;
+const tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m);
+const tOr=(k,fb)=>has(k)?t(k):fb;  // translated text, or fb when the key is unknown
+const food=id=>t('food.'+id);
+let TL,SL;  // taste and smell labels in the chosen language, set by applyLang()
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(F.map(f=>[f.id,f]));
-const sorted=[...F].sort((a,b)=>a.label.localeCompare(b.label));
-const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.label)+'</option>').join('');
-$('fa').innerHTML=opts;$('fb').innerHTML=opts;
+function fillSelects(){
+  const va=$('fa').value,vb=$('fb').value;
+  const sorted=[...F].sort((a,b)=>food(a.id).localeCompare(food(b.id),lang==='zh'?'zh-Hans':undefined));
+  const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(food(f.id))+'</option>').join('');
+  $('fa').innerHTML=opts;$('fb').innerHTML=opts;
+  if(va)$('fa').value=va;if(vb)$('fb').value=vb;
+}
 const PRE=[['soy_sauce','garlic'],['vanilla','milk'],['strawberry','yogurt'],['lemon','honey'],['soy_sauce','garlic'],['coffee','cocoa'],['tomato','basil'],['beef','mushroom']].filter((p,i,a)=>a.findIndex(q=>q+''===p+'')===i);
 const presets=PRE.filter(p=>byId[p[0]]&&byId[p[1]]);
-$('pre').innerHTML=presets.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(byId[p[0]].label)+' and '+esc(byId[p[1]].label.toLowerCase())+'</button>').join('');
+function fillPresets(){
+  $('pre').innerHTML=presets.map((p,i)=>'<button type="button" data-i="'+i+'">'+tf('preset.pair',{a:esc(food(p[0])),b:esc(food(p[1]).toLowerCase())})+'</button>').join('');
+}
 const fmt=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
 const ct=s=>T.map((_,k)=>S.reduce((a,_,j)=>a+C[j][k]*s[j],0));
 const cs=t=>S.map((_,j)=>T.reduce((a,_,k)=>a+C[j][k]*t[k],0));
@@ -171,16 +220,16 @@ function rows(names,base,da,db){
   const mx=Math.max(1,...tot);
   return names.map((n,i)=>{
     const p=x=>(100*x/mx).toFixed(2)+'%';
-    return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+esc(n)+' '+fmt(base[i])+' to '+fmt(tot[i])+'"><i class="sb" style="width:'+p(base[i])+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
+    return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+tf('row.aria',{name:esc(n),from:fmt(base[i]),to:fmt(tot[i])})+'"><i class="sb" style="width:'+p(base[i])+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
   }).join('');
 }
 function draw(){
   const A=byId[$('fa').value],B=byId[$('fb').value];
   const w=$('mix').value/100,k=$('str').value/100,g=M.g*k,h=M.h*k;
-  $('mixv').textContent=Math.round(w*100)+' percent';
-  $('strv').textContent=k===1?'fitted':(k.toFixed(1)+' times fitted');
-  $('ka').textContent='Shift caused by '+A.label.toLowerCase();
-  $('kb').textContent='Shift caused by '+B.label.toLowerCase();
+  $('mixv').textContent=tf('ctl.percent',{n:Math.round(w*100)});
+  $('strv').textContent=k===1?t('ctl.fitted'):tf('ctl.timesFitted',{k:k.toFixed(1)});
+  $('ka').textContent=tf('key.shiftBy',{food:food(A.id).toLowerCase()});
+  $('kb').textContent=tf('key.shiftBy',{food:food(B.id).toLowerCase()});
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
   const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
@@ -190,44 +239,64 @@ function draw(){
   let bk=0,br=-1;T.forEach((_,i)=>{const r=dtA[i]+dtB[i];if(r>br){br=r;bk=i}});
   const dk=dtA[bk]+dtB[bk];
   const drv=S.map((_,j)=>[j,C[j][bk]*s0[j]]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2).map(x=>S[x[0]]);
-  const who=dtA[bk]>=dtB[bk]?A.label:B.label;
+  const who=food(dtA[bk]>=dtB[bk]?A.id:B.id);
   let sj=0,sm=-1;S.forEach((_,j)=>{const d=dsA[j]+dsB[j];if(d>sm){sm=d;sj=j}});
-  const swho=dsA[sj]>=dsB[sj]?A.label:B.label;
+  const swho=food(dsA[sj]>=dsB[sj]?A.id:B.id);
   const tdr=T.map((_,i)=>[i,C[sj][i]*t0[i]]).sort((a,b)=>b[1]-a[1])[0][0];
   let html;
-  if(k===0){html='With effect strength at zero, the mix is just the weighted average of the two foods.'}
-  else if(dk<0.05&&sm<0.05){html='These two foods share little in recipes, so neither sense moves much.'}
-  else{html='<b>'+esc(TL[bk])+'</b> rises most, from '+fmt(t0[bk])+' to '+fmt(t0[bk]+dk)+(drv.length?', mostly from the '+esc(drv.join(' and '))+(drv.length>1?' smells':' smell')+', led by '+esc(who.toLowerCase())+'.':'.')+' The biggest smell shift is <b>'+esc(SL[sj].toLowerCase())+'</b>, pushed up by the '+esc(TL[tdr].toLowerCase())+' taste, led by '+esc(swho.toLowerCase())+'.'}
+  if(k===0){html=esc(t('read.zero'))}
+  else if(dk<0.05&&sm<0.05){html=esc(t('read.little'))}
+  else{
+    // read.main holds the sentence; read.drivers1/2 is the optional middle part (one or two smell families)
+    const drivers=drv.length?tf(drv.length>1?'read.drivers2':'read.drivers1',{smells:esc(drv.map(s=>t('smellword.'+s)).join(t('read.and'))),who:esc(who.toLowerCase())}):'';
+    html=tf('read.main',{taste:esc(TL[bk]),from:fmt(t0[bk]),to:fmt(t0[bk]+dk),drivers,smell:esc(SL[sj].toLowerCase()),by:esc(TL[tdr].toLowerCase()),swho:esc(swho.toLowerCase())});
+  }
   $('read').innerHTML=html;
   try{localStorage.setItem('st-mix',JSON.stringify([A.id,B.id,$('mix').value,$('str').value]))}catch(e){}
 }
-// heatmap
-{
+function renderHeatmap(){
   const mx=Math.max(...C.flat());
   $('hm').innerHTML='<thead><tr><th></th>'+TL.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
     SL.map((n,j)=>'<tr><th>'+esc(n)+'</th>'+T.map((_,k)=>{const v=C[j][k],a=v/mx;return '<td style="background:color-mix(in srgb,var(--b) '+Math.round(a*100)+'%,transparent);color:'+(a>0.55?'#fff':'inherit')+'">'+(v>0?v.toFixed(2):'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
 }
-// fit tables
-{
+// fit tables and the figures above them (study names and notes stay in English)
+function renderFit(){
   const fr=M.fit_rows;
-  const odor=o=>{const [k,r]=o.split(':');if(k==='food')return (byId[r]?byId[r].label:r)+' aroma';if(k==='category')return r+' aroma';return({'638011':'Citral','1183':'Vanillin','19309':'Furaneol','8369':'Maltol','18635':'Methional','19310':'Dimethyl trisulfide'}[r]||('molecule '+r))};
-  const tgt=r=>r.direction==='odor_to_taste'?r.target:'aroma intensity';
+  const odor=o=>{const [k,r]=o.split(':');if(k==='food')return tf('odor.food',{food:tOr('food.'+r,r)});if(k==='category')return tf('odor.category',{cat:tOr('smellword.'+r,r)});return tOr('molecule.'+r,tf('odor.molecule',{id:r}))};
+  const taste=x=>tOr('taste.'+x,x).toLowerCase();
+  const tgt=r=>r.direction==='odor_to_taste'?taste(r.target):t('ft.aromaIntensity');
   const pct=x=>(x*100).toFixed(0)+'%';
   const fit=fr.filter(r=>r.use==='fit');
-  $('ft').innerHTML='<thead><tr><th>Study</th><th>Stimulus</th><th>Measured change</th><th>Model</th></tr></thead><tbody>'+fit.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(r.note)+'</td><td class="num">'+esc(odor(r.odor))+', '+esc(tgt(r))+' +'+pct(+r.observed)+'</td><td class="num">+'+pct(r.predicted)+'</td></tr>').join('')+'</tbody>';
+  $('ft').innerHTML='<thead><tr><th>'+esc(t('ft.study'))+'</th><th>'+esc(t('ft.stimulus'))+'</th><th>'+esc(t('ft.change'))+'</th><th>'+esc(t('ft.model'))+'</th></tr></thead><tbody>'+fit.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(r.note)+'</td><td class="num">'+tf('ft.changeCell',{odor:esc(odor(r.odor)),target:esc(tgt(r)),pct:pct(+r.observed)})+'</td><td class="num">+'+pct(r.predicted)+'</td></tr>').join('')+'</tbody>';
   const dir=fr.filter(r=>r.use==='direction');
-  $('dt').innerHTML='<thead><tr><th>Study</th><th>Effect reported</th><th>Model</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(odor(r.odor))+' made it taste '+(r.observed==='+'?'more ':'less ')+esc(r.target)+'</td><td class="ok">'+(r.sign_ok?'Right':'Wrong, the model only adds')+'</td></tr>').join('')+'</tbody>';
+  $('dt').innerHTML='<thead><tr><th>'+esc(t('ft.study'))+'</th><th>'+esc(t('dt.effect'))+'</th><th>'+esc(t('ft.model'))+'</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+tf(r.observed==='+'?'dt.more':'dt.less',{odor:esc(odor(r.odor)),taste:esc(taste(r.target))})+'</td><td class="ok">'+esc(t(r.sign_ok?'dt.right':'dt.wrong'))+'</td></tr>').join('')+'</tbody>';
   $('gv').textContent=M.g.toFixed(2);$('gn').textContent=M.fit.g.n;$('ge').textContent=M.fit.g.rmse.toFixed(2);
   $('hv').textContent=M.h.toFixed(0);$('hn').textContent=M.fit.h.n;$('he').textContent=M.fit.h.rmse.toFixed(2);
-  $('dv').textContent=M.meta.direction_checks_ok+' of '+M.meta.direction_checks;
+  $('dv').textContent=tf('fit.dirCount',{ok:M.meta.direction_checks_ok,n:M.meta.direction_checks});
   $('cv').textContent=M.meta.odor_threshold_cv_r2.toFixed(2);
   $('nf').textContent=M.meta.foods;
 }
+// Put every piece of text in the chosen language. draw() is called separately.
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-Hans':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  // data-i18n-html first resets the empty <span id> slots, which renderFit() refills
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
+  const b=$('lang');b.textContent=t('lang.switch');b.lang=lang==='zh'?'en':'zh-Hans';
+  TL=T.map(x=>t('taste.'+x));SL=S.map(x=>t('smell.'+x));
+  fillSelects();fillPresets();renderHeatmap();renderFit();
+}
+applyLang();
 let st=null;try{st=JSON.parse(localStorage.getItem('st-mix'))}catch(e){}
 if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix').value=st[2];$('str').value=st[3]}
 else{$('fa').value='soy_sauce';$('fb').value='garlic'}
 ['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+$('lang').addEventListener('click',()=>{
+  lang=lang==='zh'?'en':'zh';
+  try{localStorage.setItem('st-lang',lang)}catch(e){}
+  applyLang();draw();
+});
 draw();
 }
 </script>

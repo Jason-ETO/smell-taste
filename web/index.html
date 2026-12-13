@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smell and taste mixer</title>
+<title data-i18n="title">Smell and taste mixer</title>
 <meta name="claude:search" content="An interactive explainer of how smell and taste change each other. Pick two foods and watch their five basic tastes and fifteen smell families shift as each sense pushes on the other, with bars split by which food caused the shift. It also shows the recipe-based pairing matrix, the fitted strengths with the studies behind them, and the main caveats. Like a flavour pairing chart combined with a small sensory model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap">
@@ -16,8 +16,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.05;margin:0 0 .4em}
 h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:22ch}
 h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;max-width:28ch}
 h3{font-size:19px;font-weight:800;margin-top:1.2em}
@@ -62,7 +62,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:15px;overflow-wrap:anywh
 .hm thead th{text-align:center}
 .hm td{width:64px;height:30px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid var(--bg)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:16px 0}
-.fig b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,sans-serif}
+.fig b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
 .fig span{display:block;font-size:15px;margin-top:6px;max-width:34ch}
 .fig.hl b{background:var(--sun);color:var(--sunink);display:inline-block;padding:2px 10px;border-radius:6px}
 table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
@@ -72,6 +72,12 @@ table.t td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .small{font-size:14px;color:var(--mut)}
 footer{border-top:1px solid var(--line)}
+.lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.lang:hover{background:var(--card)}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{line-height:1.3}
+:lang(zh) h1{max-width:15em}:lang(zh) h2{max-width:18em}
+:lang(zh) p,:lang(zh) .lede,:lang(zh) ul{max-width:40em}
+:lang(zh) .fig span{max-width:20em}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
 .row{grid-template-columns:7.5em minmax(0,1fr) 5.6em;font-size:14px}}
 </style>
@@ -79,89 +85,625 @@ footer{border-top:1px solid var(--line)}
 </head>
 <body>
 <section class="band hero"><div class="in">
-<h1>Smell and taste lift each other along the pairings cooks already use</h1>
-<p class="lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
+<button type="button" class="lang" id="lang" lang="zh-Hans">中文</button>
+<h1 data-i18n="hero.title">Smell and taste lift each other along the pairings cooks already use</h1>
+<p class="lede" data-i18n="hero.lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
 <div class="ctl">
-<div><label for="fa">Food A</label><select id="fa"></select></div>
-<div><label for="fb">Food B</label><select id="fb"></select></div>
-<div><label for="mix">Share of food A: <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
-<div><label for="str">Effect strength: <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
+<div><label for="fa" data-i18n="ctl.foodA">Food A</label><select id="fa"></select></div>
+<div><label for="fb" data-i18n="ctl.foodB">Food B</label><select id="fb"></select></div>
+<div><label for="mix"><span data-i18n="ctl.share">Share of food A:</span> <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
+<div><label for="str"><span data-i18n="ctl.strength">Effect strength:</span> <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
 </div>
 <div class="pre" id="pre"></div>
 <div class="panels">
-<div class="panel"><h3>Taste</h3><p class="unit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
-<div class="panel"><h3>Smell</h3><p class="unit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
+<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><p class="unit" data-i18n="panel.tasteUnit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
+<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
 </div>
-<div class="key"><span style="--c:var(--base)">Mix before any interaction</span><span style="--c:var(--a)" id="ka">Shift caused by food A</span><span style="--c:var(--b)" id="kb">Shift caused by food B</span></div>
+<div class="key"><span style="--c:var(--base)" data-i18n="key.base">Mix before any interaction</span><span style="--c:var(--a)" id="ka" data-i18n="key.shiftA">Shift caused by food A</span><span style="--c:var(--b)" id="kb" data-i18n="key.shiftB">Shift caused by food B</span></div>
 <p class="read" id="read"></p>
 </div></section>
 
 <section class="band"><div class="in">
-<h2>Each sense nudges the other along familiar pairings</h2>
+<h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
 <div class="steps">
-<div><h3>1. Describe each food</h3><p>Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
-<div><h3>2. Learn which pairs belong</h3><p>Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
-<div><h3>3. Let each sense push</h3><p>A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.</p></div>
+<div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
+<div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
+<div><h3 data-i18n="how.step3.title">3. Let each sense push</h3><p data-i18n="how.step3.text">A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.</p></div>
 </div>
-<p><span class="eq">taste' = taste + g · Cᵀ smell</span><br><span class="eq">smell' = smell + h · C taste</span></p>
-<h3>The pairing matrix C</h3>
-<p class="small">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
+<p><span class="eq" data-i18n="how.eqTaste">taste' = taste + g · Cᵀ smell</span><br><span class="eq" data-i18n="how.eqSmell">smell' = smell + h · C taste</span></p>
+<h3 data-i18n="how.matrix">The pairing matrix C</h3>
+<p class="small" data-i18n="how.matrixNote">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
 <div class="scroll"><table class="hm" id="hm"></table></div>
 </div></section>
 
 <section class="band" style="background:var(--line)"><div class="in">
-<h2>The fitted strengths rest on a handful of studies</h2>
+<h2 data-i18n="fit.title">The fitted strengths rest on a handful of studies</h2>
 <div class="figs">
-<div class="fig hl"><b id="gv"></b><span>g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change.</span></div>
-<div class="fig hl"><b id="hv"></b><span>h, taste to smell. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span>. Large because sugar can double rated aroma.</span></div>
-<div class="fig"><b id="dv"></b><span>Direction checks right. All misses are suppressions, which this model cannot produce.</span></div>
+<div class="fig hl"><b id="gv"></b><span data-i18n-html="fit.g">g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change.</span></div>
+<div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span>. Large because sugar can double rated aroma.</span></div>
+<div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right. All misses are suppressions, which this model cannot produce.</span></div>
 </div>
-<h3>Measured effects used in the fit</h3>
+<h3 data-i18n="fit.measuredTitle">Measured effects used in the fit</h3>
 <div class="scroll"><table class="t stack" id="ft"></table></div>
-<h3>Direction checks, not fitted</h3>
+<h3 data-i18n="fit.dirTitle">Direction checks, not fitted</h3>
 <div class="scroll"><table class="t stack" id="dt"></table></div>
 </div></section>
 
 <section class="band"><div class="in">
-<h2>Read the numbers as a sketch, not a prediction</h2>
+<h2 data-i18n="caveats.title">Read the numbers as a sketch, not a prediction</h2>
 <ul>
-<li>Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.</li>
-<li>About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
-<li>FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
-<li>Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
-<li>The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
-<li>Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.</li>
-<li>Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
-<li>Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.</li>
-<li>About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
+<li data-i18n="caveats.1">Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.</li>
+<li data-i18n-html="caveats.2">About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
+<li data-i18n="caveats.3">FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
+<li data-i18n="caveats.4">Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
+<li data-i18n="caveats.5">The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
+<li data-i18n="caveats.6">Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.</li>
+<li data-i18n="caveats.7">Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
+<li data-i18n="caveats.8">Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.</li>
+<li data-i18n="caveats.9">About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
 </ul>
-<h3>Sources</h3>
+<h3 data-i18n="sources.title">Sources</h3>
 <ul class="small">
-<li>Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
-<li>Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
-<li>Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.</li>
-<li>Taste compound levels: USDA National Nutrient Database, SR28.</li>
-<li>Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
-<li>Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
+<li data-i18n="sources.1">Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
+<li data-i18n="sources.2">Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
+<li data-i18n="sources.3">Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.</li>
+<li data-i18n="sources.4">Taste compound levels: USDA National Nutrient Database, SR28.</li>
+<li data-i18n="sources.5">Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
+<li data-i18n="sources.6">Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
 </ul>
 </div></section>
-<footer class="band small"><div class="in">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
+<footer class="band small"><div class="in" data-i18n-html="footer">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
 
 <script id="model" type="application/json">{"tastes":["sweet","sour","salty","bitter","umami"],"smells":["fruity","citrus","floral","vanilla","caramel","roasted","smoky","meaty","green","herbal","spicy","earthy","dairy","sulfurous","woody"],"smell_labels":["Fruity","Citrus","Floral","Vanilla","Caramel","Nutty and roasted","Smoky","Meaty and brothy","Green and fresh","Herbal and minty","Warm spice","Earthy","Buttery and dairy","Sulfurous (onion and cabbage)","Woody"],"C":[[0.0091,0.0504,0.0,0.0,0.0],[0.015,0.0357,0.0092,0.0061,0.0],[0.0182,0.0205,0.0028,0.0094,0.0],[0.0216,0.0214,0.0,0.0054,0.0],[0.0306,0.0171,0.0,0.0101,0.0],[0.0,0.0,0.0031,0.0086,0.0144],[0.0,0.0313,0.0,0.0038,0.0],[0.0,0.0,0.0113,0.0,0.0765],[0.0,0.0,0.002,0.0,0.0073],[0.0125,0.0101,0.0,0.0218,0.0],[0.0154,0.0,0.0095,0.0159,0.0],[0.0,0.0,0.0,0.0,0.0427],[0.0,0.0211,0.0148,0.0,0.0],[0.0,0.0,0.0019,0.0,0.0854],[0.0171,0.0242,0.0,0.0174,0.0]],"PMI":[[0.0091,0.0504,-0.0091,-0.0009,-0.052],[0.015,0.0357,0.0092,0.0061,-0.0843],[0.0182,0.0205,0.0028,0.0094,-0.0595],[0.0216,0.0214,-0.028,0.0054,-0.0011],[0.0306,0.0171,-0.0242,0.0101,-0.0177],[-0.0141,-0.0129,0.0031,0.0086,0.0144],[-0.013,0.0313,-0.0036,0.0038,-0.0204],[-0.0287,-0.0489,0.0113,-0.0168,0.0765],[-0.0048,-0.0018,0.002,-0.004,0.0073],[0.0125,0.0101,-0.0012,0.0218,-0.0461],[0.0154,-0.018,0.0095,0.0159,-0.0306],[-0.0084,-0.0156,-0.0056,-0.0067,0.0427],[-0.0038,0.0211,0.0148,-0.0026,-0.047],[-0.0152,-0.0484,0.0019,-0.0226,0.0854],[0.0171,0.0242,-0.0106,0.0174,-0.0452]],"g":3.85449,"h":64.07826,"fit":{"g":{"value":3.8545,"n":5,"r2_vs_mean":0.2384,"rmse":0.208},"h":{"value":64.0783,"n":9,"r2_vs_mean":-0.2148,"rmse":0.8172}},"fit_rows":[{"id":"bertelsen_vanilla_2.5","use":"fit","direction":"odor_to_taste","observed":0.667,"source":"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5 (consumer test, 9-point scale)","note":"Sweetness 3.0 -> 5.0 with vanilla aroma in 2.5 percent sucrose; percent change computed by us","odor":"food:vanilla","target":"sweet","predicted":0.29},{"id":"bertelsen_vanilla_5.0","use":"fit","direction":"odor_to_taste","observed":0.032,"source":"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5","note":"Sweetness 6.3 -> 6.5 in 5 percent sucrose","odor":"food:vanilla","target":"sweet","predicted":0.224},{"id":"bertelsen_vanilla_7.5","use":"fit","direction":"odor_to_taste","observed":0.127,"source":"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5","note":"Sweetness 7.1 -> 8.0 in 7.5 percent sucrose","odor":"food:vanilla","target":"sweet","predicted":0.196},{"id":"wang_pomegranate","use":"fit","direction":"odor_to_taste","observed":0.109,"source":"Wang et al. 2019, as summarised in Spence 2022, Food Quality and Preference (Factors affecting odour-induced taste enhancement)","note":"Sweet pomegranate aroma in an apple and elderflower drink, +10.9 percent sweetness; drink sugar level not given, 5 percent assumed","odor":"food:pomegranate","target":"sweet","predicted":0.29},{"id":"batenburg_savory","use":"fit","direction":"odor_to_taste","observed":0.045,"source":"Batenburg and van der Velden 2011, Journal of Food Science (2011)","note":"Savory aroma in bouillon compensated at least a 15 percent salt cut; bouillon salt 0.8 percent assumed; beef used as the savory aroma","odor":"food:beef","target":"salty","predicted":0.053},{"id":"green_citral_sucrose","use":"fit","direction":"taste_to_odor","observed":1.0,"source":"Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77-86, doi 10.1093/chemse/bjr068, Experiment 1","note":"Sucrose made citral (lemon) odor more than twice as strong on later trials; sucrose level assumed 10 percent","odor":"molecule:638011","target":"odor","predicted":0.791},{"id":"green_vanillin_sucrose","use":"fit","direction":"taste_to_odor","observed":1.0,"source":"Green et al. 2012, Experiment 1","note":"Up to 2.5x on some trials; +100 percent taken as typical","odor":"molecule:1183","target":"odor","predicted":0.509},{"id":"green_furaneol_sucrose","use":"fit","direction":"taste_to_odor","observed":2.0,"source":"Green et al. 2012, Experiment 1","note":"Averaged more than 3x","odor":"molecule:19309","target":"odor","predicted":0.934},{"id":"green_cherry_drink_low","use":"fit","direction":"taste_to_odor","observed":1.75,"source":"Green et al. 2012, Experiment 2","note":"Sucrose 0.14 M -> 0.28 M raised cherry flavor by 0.44 log units","odor":"food:cherry","target":"odor","predicted":0.237},{"id":"green_cherry_drink_high","use":"fit","direction":"taste_to_odor","observed":0.86,"source":"Green et al. 2012, Experiment 2","note":"0.28 M -> 0.56 M added 0.27 log units (not significant)","odor":"food:cherry","target":"odor","predicted":0.243},{"id":"green_citral_nacl","use":"fit","direction":"taste_to_odor","observed":0.0,"source":"Green et al. 2012, Experiment 1","note":"NaCl did not enhance citral; level assumed","odor":"molecule:638011","target":"odor","predicted":0.267},{"id":"green_citral_citric","use":"fit","direction":"taste_to_odor","observed":0.0,"source":"Green et al. 2012, Experiment 1","note":"Citric acid did not enhance citral; level assumed","odor":"molecule:638011","target":"odor","predicted":1.029},{"id":"green_vanillin_nacl","use":"fit","direction":"taste_to_odor","observed":0.0,"source":"Green et al. 2012, Experiment 1","note":"NaCl tended to suppress vanillin","odor":"molecule:1183","target":"odor","predicted":0.423},{"id":"green_vanillin_citric","use":"fit","direction":"taste_to_odor","observed":0.0,"source":"Green et al. 2012, Experiment 1","note":"Citric acid tended to suppress vanillin","odor":"molecule:1183","target":"odor","predicted":0.78},{"id":"stevenson_caramel_sweet","use":"direction","direction":"odor_to_taste","observed":"+","source":"Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627-635","note":"Caramel odor raised sucrose sweetness (t = 3.70, n = 31)","odor":"category:caramel","target":"sweet","predicted":0.185,"sign_ok":true},{"id":"stevenson_caramel_sour","use":"direction","direction":"odor_to_taste","observed":"-","source":"Stevenson et al. 1999","note":"Caramel odor lowered citric acid sourness (t = 2.20, n = 28)","odor":"category:caramel","target":"sour","predicted":0.133,"sign_ok":false},{"id":"stevenson_strawberry_sweet","use":"direction","direction":"odor_to_taste","observed":"+","source":"Stevenson et al. 1999; Frank, Ducheny and Mize 1989, Chemical Senses (1989)","note":"Strawberry odor raised sweetness","odor":"food:strawberry","target":"sweet","predicted":0.142,"sign_ok":true},{"id":"stevenson_maltol_sweet","use":"direction","direction":"odor_to_taste","observed":"-","source":"Stevenson et al. 1999","note":"Maltol lowered sweetness (t = 3.55)","odor":"molecule:8369","target":"sweet","predicted":0.139,"sign_ok":false},{"id":"labbe_vanilla_sweet","use":"direction","direction":"odor_to_taste","observed":"+","source":"Labbe et al. 2006, Food Quality and Preference, doi 10.1016/j.foodqual.2006.04.006","note":"Vanilla raised sweetness of cocoa and milk drinks","odor":"food:vanilla","target":"sweet","predicted":0.224,"sign_ok":true},{"id":"labbe_cocoa_bitter","use":"direction","direction":"odor_to_taste","observed":"+","source":"Labbe et al. 2006","note":"Cocoa aroma raised bitterness","odor":"food:cocoa","target":"bitter","predicted":0.17,"sign_ok":true},{"id":"nasri_sardine_salty","use":"direction","direction":"odor_to_taste","observed":"+","source":"Nasri et al. 2011, Food Quality and Preference, doi 10.1016/j.foodqual.2011.05.001","note":"Sardine odor raised saltiness at low and medium salt","odor":"food:fish","target":"salty","predicted":0.084,"sign_ok":true},{"id":"gao_methional_salty","use":"direction","direction":"odor_to_taste","observed":"+","source":"Gao et al. 2022, Foods 11(15):2260","note":"3-(methylthio)propanal raised saltiness of 0.3 percent NaCl","odor":"molecule:18635","target":"salty","predicted":0.104,"sign_ok":true},{"id":"gao_dmts_salty","use":"direction","direction":"odor_to_taste","observed":"+","source":"Gao et al. 2022, Foods 11(15):2260","note":"Dimethyl trisulfide raised saltiness (one level)","odor":"molecule:19310","target":"salty","predicted":0.07,"sign_ok":true},{"id":"green_vanillin_sour","use":"direction","direction":"odor_to_taste","observed":"+","source":"Green et al. 2012","note":"Vanillin raised citric acid sourness","odor":"molecule:1183","target":"sour","predicted":0.191,"sign_ok":true},{"id":"green_citral_salty","use":"direction","direction":"odor_to_taste","observed":"-","source":"Green et al. 2012","note":"Citral tended to lower saltiness (P = 0.052)","odor":"molecule:638011","target":"salty","predicted":0.039,"sign_ok":false}],"foods":[{"id":"egg","label":"Egg","recipes":20951,"s":[0.323,0.424,0.827,0.0,0.215,1.027,1.38,0.257,1.547,0.206,0.284,0.221,0.47,2.533,0.572],"t":[0.772,0.0,4.251,0.682,1.544]},{"id":"butter","label":"Butter","recipes":20744,"s":[3.207,2.617,2.599,0.374,0.663,1.406,1.548,0.259,3.903,2.041,1.683,0.787,4.456,0.387,1.624],"t":[0.0,0.0,6.369,0.853,0.103]},{"id":"onion","label":"Onion","recipes":18031,"s":[1.732,0.537,0.651,2.483,4.053,4.77,2.992,4.974,9.497,0.512,1.252,1.942,2.572,42.654,2.103],"t":[3.612,0.0,0.593,1.488,2.392]},{"id":"garlic","label":"Garlic","recipes":16893,"s":[1.678,0.562,0.661,1.393,0.461,5.985,2.415,4.112,8.748,1.117,0.366,2.592,2.167,25.225,1.793],"t":[0.0,0.0,1.659,0.953,3.209]},{"id":"milk","label":"Milk","recipes":12895,"s":[2.558,2.552,2.157,0.171,1.008,0.761,0.744,1.315,4.74,0.507,1.135,1.621,3.728,3.254,0.102],"t":[2.448,0.0,2.692,1.16,0.222]},{"id":"tomato","label":"Tomato","recipes":9984,"s":[5.274,1.915,3.735,1.951,4.279,5.38,4.638,2.65,9.366,4.042,3.889,6.569,3.082,6.135,5.732],"t":[3.04,4.79,0.709,2.014,4.426]},{"id":"olive","label":"Olive","recipes":10811,"s":[2.291,0.873,1.023,0.744,0.672,1.388,3.456,0.22,1.425,1.445,0.652,0.315,1.244,0.417,1.444],"t":[0.0,4.392,6.56,1.816,0.055]},{"id":"vanilla","label":"Vanilla","recipes":9025,"s":[3.613,1.374,2.122,2.17,1.052,2.918,3.176,0.359,1.595,3.079,2.058,0.67,5.13,0.409,2.901],"t":[0.0,0.0,1.1,1.47,0.0]},{"id":"vinegar","label":"Vinegar","recipes":7695,"s":[0.781,0.117,0.225,1.657,0.086,0.763,0.508,0.001,0.336,0.036,0.54,0.027,1.339,0.0,1.514],"t":[0.0,8.385,0.327,1.012,0.0]},{"id":"cinnamon","label":"Cinnamon","recipes":5603,"s":[1.085,0.971,3.52,0.762,1.345,2.348,2.63,0.444,1.293,2.846,7.415,0.889,0.714,0.319,5.385],"t":[2.8,0.0,1.183,1.673,0.207]},{"id":"parsley","label":"Parsley","recipes":5562,"s":[0.72,0.802,1.354,0.894,2.265,1.268,1.232,0.137,1.277,2.649,1.586,0.312,1.21,0.432,2.997],"t":[0.0,0.0,3.02,1.291,0.142]},{"id":"chicken","label":"Chicken","recipes":7748,"s":[1.772,1.51,2.402,0.54,0.642,5.431,1.912,4.147,2.631,0.904,1.941,1.85,4.452,11.818,1.16],"t":[0.0,0.0,3.576,0.935,1.503]},{"id":"lemon","label":"Lemon","recipes":7339,"s":[2.26,4.386,3.473,0.154,0.563,1.215,1.459,0.199,5.246,2.15,0.747,0.749,3.183,0.319,2.441],"t":[3.007,8.385,0.172,1.919,0.0]},{"id":"beef","label":"Beef","recipes":5358,"s":[2.587,0.922,2.594,0.006,1.105,5.002,0.842,1.436,2.338,0.757,1.257,0.601,1.827,8.265,0.585],"t":[0.0,0.0,3.396,1.058,0.874]},{"id":"cocoa","label":"Cocoa","recipes":4801,"s":[5.364,1.966,3.036,1.064,4.468,10.086,3.085,0.989,6.2,1.111,3.009,2.119,6.004,7.651,2.93],"t":[0.0,6.08,1.875,7.083,1.156]},{"id":"corn","label":"Corn","recipes":4916,"s":[1.324,1.474,2.018,3.435,2.439,4.312,2.966,0.943,2.413,2.338,2.328,2.712,1.301,1.912,2.93],"t":[4.089,0.0,1.539,1.9,3.298]},{"id":"bread","label":"Bread","recipes":4870,"s":[1.828,1.242,0.716,0.157,0.629,1.609,0.856,0.22,1.028,0.369,0.717,0.246,2.892,1.004,1.396],"t":[3.862,0.0,5.983,0.996,0.0]},{"id":"scallion","label":"Scallion","recipes":4342,"s":[0.448,0.513,0.604,0.154,0.461,1.202,0.84,0.117,0.598,0.346,0.295,0.218,0.473,0.319,1.197],"t":[0.0,0.0,1.6,0.834,0.211]},{"id":"mustard","label":"Mustard","recipes":4096,"s":[0.806,0.834,1.278,0.172,0.48,1.564,1.849,0.526,1.762,1.126,3.414,0.928,1.776,5.331,1.681],"t":[1.735,7.07,7.142,1.454,0.38]},{"id":"ginger","label":"Ginger","recipes":3816,"s":[2.023,2.542,4.389,1.537,0.901,1.532,3.173,0.294,3.977,8.45,7.881,1.948,2.248,2.698,10.943],"t":[0.0,0.0,1.407,1.607,0.094]},{"id":"basil","label":"Basil","recipes":3779,"s":[1.252,1.438,2.879,1.193,0.784,1.491,2.519,0.216,2.22,3.614,2.944,1.294,2.444,0.319,5.656],"t":[0.149,0.0,0.593,1.729,0.158]},{"id":"celery","label":"Celery","recipes":3603,"s":[1.874,1.631,2.061,0.586,3.131,1.614,1.682,0.263,3.925,5.425,3.303,1.204,2.179,1.895,5.038],"t":[1.725,0.0,3.48,1.632,0.053]},{"id":"carrot","label":"Carrot","recipes":3570,"s":[1.167,1.494,1.696,0.761,2.813,1.737,1.088,0.452,2.374,1.288,2.267,0.646,1.329,2.359,3.919],"t":[3.871,0.0,3.287,1.83,1.907]},{"id":"potato","label":"Potato","recipes":3545,"s":[5.492,3.525,3.661,0.506,2.564,9.682,2.697,3.574,8.044,2.208,2.627,3.973,3.224,13.422,1.437],"t":[2.076,0.0,1.183,1.618,3.248]},{"id":"rice","label":"Rice","recipes":3395,"s":[2.583,1.777,2.457,0.904,1.246,4.38,2.287,0.641,4.873,1.591,1.586,1.687,5.009,1.846,1.794],"t":[0.0,0.0,0.172,1.315,0.285]},{"id":"mushroom","label":"Mushroom","recipes":3317,"s":[5.294,1.475,4.02,1.051,1.304,6.775,3.703,5.829,5.199,3.028,6.066,6.034,4.681,8.767,2.614],"t":[2.147,0.0,0.709,1.297,2.17]},{"id":"cumin","label":"Cumin","recipes":3220,"s":[1.155,0.881,0.98,0.984,0.461,1.486,1.77,0.117,1.307,2.125,6.209,0.264,1.168,0.319,3.341],"t":[0.0,0.0,4.481,1.143,0.0]},{"id":"oregano","label":"Oregano","recipes":3634,"s":[1.191,0.872,1.408,1.147,0.461,1.269,4.245,0.134,1.565,2.405,1.551,0.55,2.658,0.319,3.589],"t":[3.498,0.0,2.062,1.63,0.492]},{"id":"parmesan","label":"Parmesan","recipes":3407,"s":[4.617,1.765,1.863,0.17,0.632,1.82,2.528,0.688,3.7,1.428,1.561,1.436,6.478,4.295,1.411],"t":[0.0,4.79,7.457,1.339,7.14]},{"id":"lime","label":"Lime","recipes":2260,"s":[0.963,1.866,1.954,0.154,0.637,1.365,1.026,0.199,2.031,1.386,0.954,0.597,1.197,0.319,2.42],"t":[2.514,8.522,0.327,1.431,0.04]},{"id":"thyme","label":"Thyme","recipes":3041,"s":[1.063,0.98,1.567,0.752,0.745,1.261,1.467,0.216,3.236,2.291,1.35,0.845,2.755,0.319,3.987],"t":[0.0,0.0,1.1,1.594,0.0]},{"id":"cheddar","label":"Cheddar","recipes":5978,"s":[3.648,1.58,1.934,0.018,1.165,2.977,1.805,0.681,2.858,0.275,0.555,1.465,6.23,5.85,0.419],"t":[0.681,4.79,6.391,1.055,4.015]},{"id":"cream_cheese","label":"Cream cheese","recipes":2839,"s":[2.683,1.58,1.208,0.018,0.186,1.646,1.298,0.68,2.552,0.228,0.481,0.89,5.021,3.912,0.359],"t":[2.11,4.392,5.353,1.055,1.807]},{"id":"walnut","label":"Walnut","recipes":2741,"s":[0.639,0.843,0.645,5.442,0.461,1.502,1.2,0.117,1.488,1.13,0.727,0.234,1.224,0.319,3.013],"t":[3.107,0.0,0.327,1.285,5.803]},{"id":"nutmeg","label":"Nutmeg","recipes":2512,"s":[0.978,0.993,2.334,0.325,0.725,1.923,1.775,0.608,3.281,2.61,4.661,1.067,1.761,0.319,4.514],"t":[0.0,0.0,1.6,1.477,0.0]},{"id":"honey","label":"Honey","recipes":2483,"s":[2.603,0.265,1.884,0.078,0.17,0.544,0.318,0.016,0.557,0.159,0.152,0.106,0.809,0.0,0.254],"t":[7.769,0.0,0.593,0.801,0.011]},{"id":"apple","label":"Apple","recipes":2418,"s":[8.998,2.924,3.714,0.78,4.335,3.288,2.624,0.603,3.73,0.983,2.001,1.279,5.758,0.525,2.706],"t":[5.025,5.102,0.172,2.347,0.015]},{"id":"almond","label":"Almond","recipes":2320,"s":[0.76,0.627,1.392,0.74,0.863,1.613,1.858,0.298,0.757,0.629,0.3,0.303,1.159,0.354,1.225],"t":[3.742,0.0,0.172,1.553,1.842]},{"id":"white_wine","label":"White wine","recipes":3013,"s":[9.673,2.196,3.163,2.04,3.01,3.144,6.89,1.382,5.698,1.971,2.051,1.831,5.31,2.561,3.49],"t":[0.0,5.575,0.709,1.621,0.874]},{"id":"pork","label":"Pork","recipes":3254,"s":[4.437,1.849,3.108,0.986,1.568,10.309,7.284,8.68,7.522,0.642,5.243,2.035,4.349,12.086,2.586],"t":[0.0,0.0,3.086,1.239,0.807]},{"id":"bacon","label":"Bacon","recipes":2156,"s":[4.437,1.849,3.108,0.986,1.568,10.309,7.284,8.68,7.522,0.642,5.243,2.035,4.349,12.086,2.586],"t":[0.0,0.0,8.127,1.239,4.143]},{"id":"raisin","label":"Raisin","recipes":1903,"s":[0.49,0.042,0.043,0.011,0.187,0.332,0.035,0.021,0.61,0.943,0.303,0.192,1.227,0.0,0.011],"t":[7.323,6.08,1.261,0.181,0.095]},{"id":"rosemary","label":"Rosemary","recipes":1890,"s":[1.006,1.25,1.021,0.761,0.461,1.231,2.147,0.145,1.661,3.489,1.418,0.757,1.451,0.319,3.784],"t":[0.0,0.0,2.105,1.974,0.202]},{"id":"fish","label":"White fish","recipes":2020,"s":[2.129,0.921,1.127,0.0,0.0,0.475,0.166,0.796,2.17,0.169,0.455,0.096,2.436,2.838,0.204],"t":[0.0,0.0,3.447,0.323,0.807]},{"id":"cucumber","label":"Cucumber","recipes":1810,"s":[1.153,1.288,1.944,0.73,0.461,1.248,0.841,0.199,2.394,0.346,0.511,0.571,2.501,2.416,1.672],"t":[2.491,0.0,0.327,1.546,0.113]},{"id":"coconut","label":"Coconut","recipes":1710,"s":[0.809,0.998,1.764,1.687,0.775,1.843,1.037,0.52,1.903,0.627,0.626,0.59,4.355,1.264,2.205],"t":[0.0,0.0,1.824,1.046,0.397]},{"id":"orange","label":"Orange","recipes":2882,"s":[3.227,4.992,4.282,0.185,1.227,1.867,1.94,0.308,3.281,5.419,1.919,0.853,2.398,0.417,5.2],"t":[0.0,5.931,0.0,2.289,0.055]},{"id":"tamarind","label":"Tamarind","recipes":1663,"s":[0.979,0.903,1.654,0.296,2.72,2.237,2.513,0.212,1.406,1.725,1.573,0.498,2.225,0.319,2.303],"t":[0.0,9.383,2.188,1.069,0.0]},{"id":"buttermilk","label":"Buttermilk","recipes":1633,"s":[0.001,0.0,0.0,0.0,0.478,0.0,0.0,0.018,0.249,0.0,0.0,0.018,0.407,0.73,0.001],"t":[0.0,5.764,4.651,0.388,0.39]},{"id":"pineapple","label":"Pineapple","recipes":1616,"s":[9.225,1.212,1.478,1.146,1.086,2.216,2.192,0.772,3.208,0.764,1.505,1.142,4.144,2.69,2.764],"t":[4.878,5.764,0.172,1.778,0.047]},{"id":"shrimp","label":"Shrimp","recipes":1543,"s":[1.459,0.413,0.938,0.041,0.35,2.515,0.558,2.435,2.861,0.139,0.41,1.164,2.303,4.067,0.702],"t":[0.0,0.0,6.922,0.983,2.196]},{"id":"coriander","label":"Coriander seed","recipes":1514,"s":[1.891,4.208,4.739,1.788,0.745,2.556,2.246,0.208,5.73,2.176,2.44,2.056,1.779,0.319,4.806],"t":[0.0,0.0,2.445,1.387,0.0]},{"id":"cilantro","label":"Cilantro","recipes":2249,"s":[1.891,4.208,4.739,1.788,0.745,2.556,2.246,0.208,5.73,2.176,2.44,2.056,1.779,0.319,4.806],"t":[0.0,0.0,2.774,1.387,0.0]},{"id":"bay","label":"Bay leaf","recipes":1472,"s":[1.788,1.021,1.589,0.297,0.964,1.315,1.268,0.117,1.882,2.343,4.483,0.641,2.414,0.324,3.654],"t":[0.0,0.0,1.971,1.987,0.0]},{"id":"red_wine","label":"Red wine","recipes":1393,"s":[3.99,1.877,3.061,1.984,2.443,3.485,7.008,1.876,3.33,1.656,2.129,1.136,4.295,1.805,2.715],"t":[0.0,5.358,0.593,1.472,0.874]},{"id":"mozzarella","label":"Mozzarella","recipes":1290,"s":[2.71,1.863,1.518,0.018,0.186,1.953,1.298,0.987,2.895,0.326,0.481,0.89,5.021,4.219,0.359],"t":[1.508,3.841,6.333,0.973,4.143]},{"id":"turmeric","label":"Turmeric","recipes":1233,"s":[0.488,0.586,0.774,0.73,0.814,1.332,0.894,0.117,1.953,1.009,0.851,0.3,1.053,0.319,1.809],"t":[3.367,0.0,2.147,1.131,0.561]},{"id":"shallot","label":"Shallot","recipes":1187,"s":[1.197,0.537,0.628,0.154,0.461,1.236,1.187,0.544,3.178,0.379,0.32,0.599,0.496,4.931,1.217],"t":[0.0,0.0,1.336,0.909,0.281]},{"id":"lettuce","label":"Lettuce","recipes":1152,"s":[1.23,0.805,1.036,0.73,0.495,1.747,1.375,0.2,1.642,1.455,0.591,0.535,1.344,2.239,1.281],"t":[1.681,0.0,2.188,1.506,0.105]},{"id":"cider","label":"Apple cider","recipes":1120,"s":[2.911,0.224,0.648,0.004,0.163,1.526,0.876,0.291,1.543,0.234,1.06,0.46,1.866,0.084,0.349],"t":[0.0,5.102,0.709,1.415,0.0]},{"id":"dill","label":"Dill","recipes":1108,"s":[0.923,1.087,2.196,1.331,0.486,1.775,1.642,0.216,1.857,2.971,3.935,0.554,2.523,2.243,3.211],"t":[0.0,0.0,3.129,1.628,0.165]},{"id":"cherry","label":"Cherry","recipes":1084,"s":[0.73,0.513,0.831,0.154,0.467,1.202,0.848,0.117,0.818,0.381,0.381,0.296,0.54,0.319,1.999],"t":[5.05,5.102,0.0,1.203,0.049]},{"id":"strawberry","label":"Strawberry","recipes":1078,"s":[7.42,2.324,2.481,0.75,1.347,2.87,1.909,0.265,3.748,0.875,1.819,0.832,6.544,1.614,2.649],"t":[3.887,5.764,0.172,1.774,0.058]},{"id":"yogurt","label":"Yogurt","recipes":1044,"s":[0.158,0.699,0.077,0.0,0.654,0.355,0.007,0.026,0.696,0.273,0.282,0.033,0.448,0.113,0.026],"t":[0.0,6.08,2.774,0.433,0.874]},{"id":"soybean","label":"Soybean","recipes":1034,"s":[2.611,2.71,1.682,0.892,1.497,5.282,3.691,0.878,3.764,1.511,2.75,2.069,2.419,1.407,1.625],"t":[0.0,0.0,4.959,1.987,2.7]},{"id":"soy_sauce","label":"Soy sauce","recipes":3236,"s":[0.279,0.0,0.0,1.24,0.272,0.137,0.966,0.948,0.184,0.0,0.289,0.719,1.485,0.0,0.0],"t":[0.901,6.08,9.448,0.395,6.048]},{"id":"peanut_butter","label":"Peanut butter","recipes":995,"s":[0.203,0.087,0.02,0.01,0.019,0.438,0.573,0.062,0.136,0.146,0.185,0.03,0.0,0.02,0.02],"t":[4.992,0.0,5.784,0.0,1.642]},{"id":"peanut","label":"Peanut","recipes":453,"s":[3.998,2.006,1.931,0.882,1.515,9.896,3.563,1.657,6.506,1.04,2.395,1.459,2.4,7.53,3.141],"t":[3.946,0.0,0.817,1.734,1.415]},{"id":"banana","label":"Banana","recipes":984,"s":[5.474,0.793,1.992,0.158,0.969,1.76,1.42,0.63,2.52,0.73,0.548,0.728,3.963,0.324,1.381],"t":[5.116,4.392,0.172,1.82,0.089]},{"id":"cabbage","label":"Cabbage","recipes":938,"s":[3.042,0.723,1.395,0.302,0.523,1.663,3.063,1.54,8.236,1.291,3.385,3.431,1.306,21.711,1.442],"t":[3.257,0.0,1.716,1.89,2.369]},{"id":"mint","label":"Mint","recipes":1067,"s":[3.805,1.81,2.884,0.742,1.298,1.658,3.49,0.122,3.503,5.864,3.373,1.019,1.844,0.59,5.677],"t":[0.0,0.0,2.304,2.003,0.227]},{"id":"cranberry","label":"Cranberry","recipes":916,"s":[2.984,1.57,3.203,1.281,0.835,1.922,4.5,0.436,2.564,2.36,1.921,0.682,4.515,0.638,3.786],"t":[3.38,7.389,0.327,1.749,0.085]},{"id":"fennel","label":"Fennel","recipes":907,"s":[0.906,1.094,0.994,0.859,2.456,1.321,1.034,0.117,0.693,1.166,1.484,0.277,1.277,0.319,2.457],"t":[0.0,0.0,2.927,1.604,0.0]},{"id":"sage","label":"Sage","recipes":903,"s":[1.175,0.664,0.737,0.752,0.461,1.202,1.347,0.134,1.249,2.539,0.475,0.525,1.05,0.319,2.641],"t":[0.0,0.0,1.261,1.565,0.0]},{"id":"broccoli","label":"Broccoli","recipes":901,"s":[0.504,0.645,0.742,0.75,0.672,1.694,0.884,0.933,3.517,0.404,1.197,0.313,1.178,7.69,1.428],"t":[2.34,0.0,2.376,1.685,1.807]},{"id":"turkey","label":"Turkey","recipes":893,"s":[0.538,0.044,0.319,0.0,0.203,1.648,0.0,0.326,0.64,0.015,0.154,0.024,0.115,0.952,0.0],"t":[0.0,0.0,3.789,0.388,1.402]},{"id":"pumpkin","label":"Pumpkin","recipes":803,"s":[0.569,0.587,0.652,0.154,0.462,1.203,0.84,0.545,0.811,0.362,0.429,0.294,0.582,2.645,1.197],"t":[0.0,0.0,0.172,0.817,0.107]},{"id":"raspberry","label":"Raspberry","recipes":784,"s":[3.528,1.185,2.615,0.838,1.174,2.769,1.958,0.168,2.738,1.45,1.86,0.674,4.853,0.502,2.841],"t":[3.748,6.658,0.172,1.881,0.0]},{"id":"coffee","label":"Coffee","recipes":716,"s":[4.857,0.88,2.441,1.049,2.575,16.438,14.328,12.517,8.946,4.279,6.696,4.318,6.813,19.999,3.551],"t":[0.0,4.79,0.327,3.236,0.012]},{"id":"avocado","label":"Avocado","recipes":649,"s":[0.656,0.967,1.067,0.306,2.245,1.421,3.839,0.204,0.843,0.534,0.62,0.284,1.819,0.319,1.423],"t":[1.206,0.0,0.918,1.314,0.163]},{"id":"sherry","label":"Sherry","recipes":630,"s":[3.628,1.57,3.004,2.459,0.945,2.961,7.63,1.58,3.385,1.289,2.657,1.355,4.464,1.517,3.636],"t":[1.958,5.102,1.1,1.824,0.0]},{"id":"sake","label":"Sake","recipes":624,"s":[0.978,0.02,0.216,0.148,1.204,0.543,0.09,0.093,0.853,0.087,0.324,0.177,2.73,0.979,0.02],"t":[0.0,3.459,0.327,0.373,0.874]},{"id":"feta","label":"Feta","recipes":879,"s":[2.973,1.58,1.208,0.018,0.186,1.646,1.298,0.68,2.554,0.228,0.481,0.89,5.31,3.912,0.359],"t":[0.0,5.102,6.876,0.949,3.755]},{"id":"apricot","label":"Apricot","recipes":620,"s":[3.463,1.887,2.215,0.791,5.049,1.742,1.31,0.508,2.38,0.92,0.758,0.449,3.215,0.632,4.33],"t":[4.711,6.34,0.172,1.814,0.091]},{"id":"rum","label":"Rum","recipes":602,"s":[5.185,1.712,3.233,2.271,0.248,3.541,7.941,1.381,2.888,3.796,3.462,1.28,5.973,0.497,3.837],"t":[0.0,0.0,0.172,1.803,0.0]},{"id":"crab","label":"Crab","recipes":550,"s":[0.12,0.355,0.273,0.01,0.126,0.472,0.191,0.42,0.555,0.054,0.05,0.235,0.832,0.342,0.05],"t":[0.0,0.0,5.677,0.415,2.807]},{"id":"peach","label":"Peach","recipes":569,"s":[2.807,0.874,1.08,0.232,3.636,1.812,1.355,0.552,2.325,1.467,0.677,0.421,3.463,0.344,2.918],"t":[4.598,5.358,0.0,1.924,0.033]},{"id":"sweet_potato","label":"Sweet potato","recipes":518,"s":[0.773,0.602,0.693,0.154,0.615,1.362,0.84,0.199,0.999,0.346,0.449,0.225,0.594,0.319,1.203],"t":[3.831,0.0,2.478,0.868,0.114]},{"id":"shiitake","label":"Shiitake","recipes":511,"s":[0.468,0.562,0.655,0.154,0.461,1.222,0.87,1.857,0.665,0.367,0.315,0.285,0.582,2.043,1.218],"t":[2.472,0.0,1.1,0.783,2.79]},{"id":"radish","label":"Radish","recipes":509,"s":[0.53,0.579,0.624,0.154,0.463,1.271,0.84,0.617,3.632,0.382,0.315,0.241,1.383,5.106,1.217],"t":[2.538,0.0,2.574,1.104,0.091]},{"id":"lamb","label":"Lamb","recipes":472,"s":[1.982,0.265,0.215,0.0,0.0,0.873,0.027,0.115,2.738,0.134,0.332,0.937,4.052,0.0,0.0],"t":[0.0,0.0,3.343,0.493,1.312]},{"id":"pear","label":"Pear","recipes":468,"s":[1.432,0.867,1.142,0.154,3.376,1.28,0.882,0.215,1.181,0.46,0.711,0.297,0.703,0.319,1.519],"t":[4.941,3.841,0.172,1.759,0.018]},{"id":"blueberry","label":"Blueberry","recipes":465,"s":[1.231,0.856,2.847,1.322,0.629,1.415,2.48,0.117,1.69,0.848,0.934,0.278,2.929,0.324,1.67],"t":[4.817,5.102,0.172,1.59,0.054]},{"id":"asparagus","label":"Asparagus","recipes":438,"s":[2.747,0.681,1.528,0.375,1.244,3.771,3.415,0.862,3.567,0.617,1.06,1.799,0.732,2.726,2.583],"t":[2.689,0.0,0.327,1.257,2.346]},{"id":"blue_cheese","label":"Blue cheese","recipes":395,"s":[5.857,1.582,1.726,0.038,0.999,1.726,1.306,0.753,2.803,0.296,0.656,1.484,6.236,6.214,0.414],"t":[0.0,5.102,7.195,1.055,6.75]},{"id":"mango","label":"Mango","recipes":388,"s":[4.154,2.017,3.058,1.511,1.383,2.6,3.824,0.699,4.265,1.676,2.61,0.715,4.966,0.744,3.487],"t":[5.388,4.79,0.172,1.611,0.057]},{"id":"horseradish","label":"Horseradish","recipes":481,"s":[0.626,0.702,0.782,0.73,0.461,1.38,1.735,0.295,5.726,0.535,4.549,1.052,1.158,13.427,1.386],"t":[0.0,6.658,5.764,1.198,0.0]},{"id":"cardamom","label":"Cardamom","recipes":368,"s":[1.042,1.907,2.681,0.855,0.461,1.424,1.583,0.199,2.184,1.669,0.748,0.453,2.667,0.319,2.909],"t":[0.0,0.0,1.716,1.546,0.0]},{"id":"oyster","label":"Oyster","recipes":356,"s":[0.144,0.483,0.532,0.0,0.154,0.363,0.037,0.12,0.963,0.026,0.507,0.263,0.366,0.296,0.026],"t":[1.128,0.0,3.56,0.6,3.634]},{"id":"grape","label":"Grape","recipes":1148,"s":[6.734,1.885,4.128,1.877,3.254,2.331,3.631,1.018,3.739,3.732,3.289,0.807,5.598,0.347,5.652],"t":[5.456,5.358,0.327,2.191,4.03]},{"id":"beer","label":"Beer","recipes":303,"s":[10.615,2.601,4.332,2.032,3.509,5.076,9.109,3.604,7.318,1.262,6.228,1.672,5.776,14.858,4.11],"t":[0.0,3.841,0.593,2.312,0.874]},{"id":"hazelnut","label":"Hazelnut","recipes":288,"s":[0.472,0.513,0.748,0.154,0.604,1.354,0.865,0.117,0.75,0.346,0.295,0.242,0.581,0.462,1.197],"t":[3.78,0.0,0.0,1.178,1.348]},{"id":"plum","label":"Plum","recipes":277,"s":[2.975,0.865,1.093,0.229,5.041,1.455,1.244,0.217,1.806,2.031,0.462,0.63,1.547,0.319,2.369],"t":[4.714,6.08,0.0,1.735,0.021]},{"id":"saffron","label":"Saffron","recipes":236,"s":[0.467,0.703,0.778,0.73,0.461,1.202,1.096,0.117,0.949,0.712,0.572,0.273,1.053,0.319,2.908],"t":[0.0,0.0,4.307,1.33,0.0]},{"id":"beet","label":"Beet","recipes":232,"s":[0.448,0.513,0.604,0.73,2.245,2.597,0.84,0.195,0.867,0.346,0.454,2.059,1.336,2.416,1.197],"t":[0.0,0.0,3.447,1.333,0.237]},{"id":"anise","label":"Anise","recipes":391,"s":[0.663,0.607,1.726,1.113,0.556,1.571,3.324,0.282,0.921,1.505,1.228,0.264,1.179,0.319,2.772],"t":[0.0,0.0,1.6,1.49,0.0]},{"id":"grapefruit","label":"Grapefruit","recipes":117,"s":[1.858,2.337,1.629,0.752,0.47,1.464,1.78,1.127,1.574,0.737,1.494,0.854,3.174,2.663,2.433],"t":[4.368,6.75,0.0,1.599,0.114]},{"id":"rhubarb","label":"Rhubarb","recipes":169,"s":[0.539,0.513,0.926,0.744,0.485,1.462,1.468,0.435,0.758,0.59,0.779,0.371,1.31,0.319,1.511],"t":[0.0,6.34,0.593,1.137,0.0]},{"id":"kelp","label":"Kelp","recipes":350,"s":[0.518,0.776,1.077,0.154,0.461,1.522,0.84,0.441,1.44,0.358,0.307,0.248,1.094,0.627,1.219],"t":[0.0,0.0,4.935,0.783,7.552]},{"id":"tea","label":"Tea","recipes":101,"s":[9.221,3.881,8.282,0.764,1.565,9.359,8.089,2.154,9.984,8.98,5.463,3.854,7.194,3.803,8.611],"t":[0.0,2.939,0.466,3.24,4.273]},{"id":"kiwi","label":"Kiwi","recipes":105,"s":[2.928,1.232,1.269,0.154,0.651,2.014,0.894,0.652,2.156,1.469,0.692,1.015,0.931,0.703,1.368],"t":[4.637,6.658,0.466,1.286,0.874]},{"id":"pomegranate","label":"Pomegranate","recipes":0,"s":[0.504,0.662,0.888,0.154,2.456,1.248,0.841,0.199,0.761,2.805,0.572,0.262,0.627,0.319,1.496],"t":[0.0,6.08,0.466,1.563,0.0]},{"id":"bell_pepper","label":"Bell pepper","recipes":7587,"s":[1.854,0.716,1.967,0.901,1.226,1.86,2.417,0.707,2.595,3.176,4.15,1.163,4.105,2.903,1.6],"t":[3.665,0.0,0.593,1.801,1.874]},{"id":"black_pepper","label":"Black pepper","recipes":17934,"s":[2.51,1.428,4.064,0.775,0.949,1.276,1.38,0.117,2.472,3.93,8.427,1.917,2.04,0.347,5.619],"t":[1.22,0.0,1.824,1.619,0.668]},{"id":"sesame","label":"Sesame","recipes":2011,"s":[1.222,0.904,0.876,0.882,0.794,2.69,2.129,0.998,1.933,0.366,1.159,0.362,1.515,0.948,1.359],"t":[0.0,0.0,1.261,0.999,1.405]},{"id":"pecan","label":"Pecan","recipes":2176,"s":[1.066,1.389,1.176,0.157,0.822,1.8,0.989,0.179,1.651,0.393,1.01,0.324,1.452,0.339,1.411],"t":[3.665,0.0,0.0,1.381,0.817]},{"id":"oat","label":"Oat","recipes":1267,"s":[1.477,0.886,1.477,4.51,2.568,5.004,1.727,1.28,2.718,1.653,0.954,2.469,1.728,2.564,1.655],"t":[1.968,0.0,0.817,1.293,1.124]},{"id":"pea","label":"Pea","recipes":1099,"s":[1.27,0.965,1.142,0.748,0.462,1.717,0.901,0.641,2.326,0.598,0.916,0.631,1.254,2.473,1.307],"t":[4.128,0.0,0.709,1.692,3.298]},{"id":"date","label":"Date","recipes":375,"s":[0.486,0.513,0.604,0.73,0.461,1.202,0.84,0.117,0.598,0.346,0.295,0.218,1.158,0.319,2.66],"t":[7.492,3.841,0.172,0.964,0.151]}],"meta":{"recipes_used":56192,"foods":119,"odor_threshold_cv_r2":0.467,"odor_thresholds_measured":155,"links_measured":3643,"links_imputed":10857,"moderate_odor_level":7.743,"c0_ppm":0.01,"direction_checks_ok":8,"direction_checks":11}}</script>
+<script id="i18n" type="application/json">{
+ "_comment": "Page text in English (en) and Simplified Chinese (zh). Keys are shared; see the comment at the top of the script in web/template.html. Values may contain {placeholders}; keys used with data-i18n-html may contain markup.",
+ "en": {
+  "title": "Smell and taste mixer",
+  "lang.switch": "中文",
+  "hero.title": "Smell and taste lift each other along the pairings cooks already use",
+  "hero.lede": "Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.",
+  "ctl.foodA": "Food A",
+  "ctl.foodB": "Food B",
+  "ctl.share": "Share of food A:",
+  "ctl.strength": "Effect strength:",
+  "ctl.percent": "{n} percent",
+  "ctl.fitted": "fitted",
+  "ctl.timesFitted": "{k} times fitted",
+  "preset.pair": "{a} and {b}",
+  "panel.taste": "Taste",
+  "panel.tasteUnit": "log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.",
+  "panel.smell": "Smell",
+  "panel.smellUnit": "Potency weighted, scaled so the strongest 1 percent of foods score 10.",
+  "key.base": "Mix before any interaction",
+  "key.shiftA": "Shift caused by food A",
+  "key.shiftB": "Shift caused by food B",
+  "key.shiftBy": "Shift caused by {food}",
+  "row.aria": "{name} {from} to {to}",
+  "read.zero": "With effect strength at zero, the mix is just the weighted average of the two foods.",
+  "read.little": "These two foods share little in recipes, so neither sense moves much.",
+  "read.main": "<b>{taste}<\/b> rises most, from {from} to {to}{drivers}. The biggest smell shift is <b>{smell}<\/b>, pushed up by the {by} taste, led by {swho}.",
+  "read.drivers1": ", mostly from the {smells} smell, led by {who}",
+  "read.drivers2": ", mostly from the {smells} smells, led by {who}",
+  "read.and": " and ",
+  "how.title": "Each sense nudges the other along familiar pairings",
+  "how.step1.title": "1. Describe each food",
+  "how.step1.text": "Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.",
+  "how.step2.title": "2. Learn which pairs belong",
+  "how.step2.text": "Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.",
+  "how.step3.title": "3. Let each sense push",
+  "how.step3.text": "A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.",
+  "how.eqTaste": "taste' = taste + g · Cᵀ smell",
+  "how.eqSmell": "smell' = smell + h · C taste",
+  "how.matrix": "The pairing matrix C",
+  "how.matrixNote": "Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.",
+  "fit.title": "The fitted strengths rest on a handful of studies",
+  "fit.g": "g, smell to taste. Fitted on <span id=\"gn\"><\/span> measured effects, error <span id=\"ge\"><\/span> in relative change.",
+  "fit.h": "h, taste to smell. Fitted on <span id=\"hn\"><\/span> measured effects, error <span id=\"he\"><\/span>. Large because sugar can double rated aroma.",
+  "fit.dir": "Direction checks right. All misses are suppressions, which this model cannot produce.",
+  "fit.dirCount": "{ok} of {n}",
+  "fit.measuredTitle": "Measured effects used in the fit",
+  "fit.dirTitle": "Direction checks, not fitted",
+  "ft.study": "Study",
+  "ft.stimulus": "Stimulus",
+  "ft.change": "Measured change",
+  "ft.model": "Model",
+  "ft.changeCell": "{odor}, {target} +{pct}",
+  "ft.aromaIntensity": "aroma intensity",
+  "dt.effect": "Effect reported",
+  "dt.more": "{odor} made it taste more {taste}",
+  "dt.less": "{odor} made it taste less {taste}",
+  "dt.right": "Right",
+  "dt.wrong": "Wrong, the model only adds",
+  "odor.food": "{food} aroma",
+  "odor.category": "{cat} aroma",
+  "odor.molecule": "molecule {id}",
+  "molecule.638011": "Citral",
+  "molecule.1183": "Vanillin",
+  "molecule.19309": "Furaneol",
+  "molecule.8369": "Maltol",
+  "molecule.18635": "Methional",
+  "molecule.19310": "Dimethyl trisulfide",
+  "caveats.title": "Read the numbers as a sketch, not a prediction",
+  "caveats.1": "Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.",
+  "caveats.2": "About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id=\"cv\"><\/span>), because only 155 aroma molecules have a measured one.",
+  "caveats.3": "FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.",
+  "caveats.4": "Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.",
+  "caveats.5": "The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.",
+  "caveats.6": "Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.",
+  "caveats.7": "Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.",
+  "caveats.8": "Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.",
+  "caveats.9": "About three quarters of the recipes are North American, so \"familiar\" means familiar to that cuisine.",
+  "sources.title": "Sources",
+  "sources.1": "Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).",
+  "sources.2": "Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.",
+  "sources.3": "Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.",
+  "sources.4": "Taste compound levels: USDA National Nutrient Database, SR28.",
+  "sources.5": "Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.",
+  "sources.6": "Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.",
+  "footer": "Built from <span id=\"nf\"><\/span> foods. An explainer of the idea, not a research grade predictor.",
+  "taste.sweet": "Sweet",
+  "taste.sour": "Sour",
+  "taste.salty": "Salty",
+  "taste.bitter": "Bitter",
+  "taste.umami": "Umami",
+  "smell.fruity": "Fruity",
+  "smell.citrus": "Citrus",
+  "smell.floral": "Floral",
+  "smell.vanilla": "Vanilla",
+  "smell.caramel": "Caramel",
+  "smell.roasted": "Nutty and roasted",
+  "smell.smoky": "Smoky",
+  "smell.meaty": "Meaty and brothy",
+  "smell.green": "Green and fresh",
+  "smell.herbal": "Herbal and minty",
+  "smell.spicy": "Warm spice",
+  "smell.earthy": "Earthy",
+  "smell.dairy": "Buttery and dairy",
+  "smell.sulfurous": "Sulfurous (onion and cabbage)",
+  "smell.woody": "Woody",
+  "smellword.fruity": "fruity",
+  "smellword.citrus": "citrus",
+  "smellword.floral": "floral",
+  "smellword.vanilla": "vanilla",
+  "smellword.caramel": "caramel",
+  "smellword.roasted": "roasted",
+  "smellword.smoky": "smoky",
+  "smellword.meaty": "meaty",
+  "smellword.green": "green",
+  "smellword.herbal": "herbal",
+  "smellword.spicy": "spicy",
+  "smellword.earthy": "earthy",
+  "smellword.dairy": "dairy",
+  "smellword.sulfurous": "sulfurous",
+  "smellword.woody": "woody",
+  "food.egg": "Egg",
+  "food.butter": "Butter",
+  "food.onion": "Onion",
+  "food.garlic": "Garlic",
+  "food.milk": "Milk",
+  "food.cream": "Cream",
+  "food.tomato": "Tomato",
+  "food.olive": "Olive",
+  "food.vanilla": "Vanilla",
+  "food.vinegar": "Vinegar",
+  "food.cinnamon": "Cinnamon",
+  "food.parsley": "Parsley",
+  "food.chicken": "Chicken",
+  "food.lemon": "Lemon",
+  "food.beef": "Beef",
+  "food.cocoa": "Cocoa",
+  "food.corn": "Corn",
+  "food.bread": "Bread",
+  "food.scallion": "Scallion",
+  "food.mustard": "Mustard",
+  "food.ginger": "Ginger",
+  "food.basil": "Basil",
+  "food.celery": "Celery",
+  "food.carrot": "Carrot",
+  "food.potato": "Potato",
+  "food.rice": "Rice",
+  "food.mushroom": "Mushroom",
+  "food.cumin": "Cumin",
+  "food.oregano": "Oregano",
+  "food.parmesan": "Parmesan",
+  "food.lime": "Lime",
+  "food.thyme": "Thyme",
+  "food.cheddar": "Cheddar",
+  "food.cream_cheese": "Cream cheese",
+  "food.walnut": "Walnut",
+  "food.nutmeg": "Nutmeg",
+  "food.honey": "Honey",
+  "food.apple": "Apple",
+  "food.almond": "Almond",
+  "food.white_wine": "White wine",
+  "food.pork": "Pork",
+  "food.bacon": "Bacon",
+  "food.raisin": "Raisin",
+  "food.rosemary": "Rosemary",
+  "food.fish": "White fish",
+  "food.cucumber": "Cucumber",
+  "food.coconut": "Coconut",
+  "food.orange": "Orange",
+  "food.tamarind": "Tamarind",
+  "food.buttermilk": "Buttermilk",
+  "food.pineapple": "Pineapple",
+  "food.shrimp": "Shrimp",
+  "food.coriander": "Coriander seed",
+  "food.cilantro": "Cilantro",
+  "food.bay": "Bay leaf",
+  "food.red_wine": "Red wine",
+  "food.ham": "Ham",
+  "food.mozzarella": "Mozzarella",
+  "food.turmeric": "Turmeric",
+  "food.shallot": "Shallot",
+  "food.lettuce": "Lettuce",
+  "food.cider": "Apple cider",
+  "food.dill": "Dill",
+  "food.cherry": "Cherry",
+  "food.strawberry": "Strawberry",
+  "food.yogurt": "Yogurt",
+  "food.soybean": "Soybean",
+  "food.soy_sauce": "Soy sauce",
+  "food.peanut_butter": "Peanut butter",
+  "food.peanut": "Peanut",
+  "food.banana": "Banana",
+  "food.cabbage": "Cabbage",
+  "food.mint": "Mint",
+  "food.cranberry": "Cranberry",
+  "food.fennel": "Fennel",
+  "food.sage": "Sage",
+  "food.broccoli": "Broccoli",
+  "food.turkey": "Turkey",
+  "food.pumpkin": "Pumpkin",
+  "food.raspberry": "Raspberry",
+  "food.coffee": "Coffee",
+  "food.avocado": "Avocado",
+  "food.sherry": "Sherry",
+  "food.sake": "Sake",
+  "food.feta": "Feta",
+  "food.apricot": "Apricot",
+  "food.rum": "Rum",
+  "food.crab": "Crab",
+  "food.peach": "Peach",
+  "food.sweet_potato": "Sweet potato",
+  "food.shiitake": "Shiitake",
+  "food.radish": "Radish",
+  "food.lamb": "Lamb",
+  "food.pear": "Pear",
+  "food.blueberry": "Blueberry",
+  "food.salmon": "Salmon",
+  "food.asparagus": "Asparagus",
+  "food.blue_cheese": "Blue cheese",
+  "food.mango": "Mango",
+  "food.horseradish": "Horseradish",
+  "food.cardamom": "Cardamom",
+  "food.oyster": "Oyster",
+  "food.grape": "Grape",
+  "food.beer": "Beer",
+  "food.hazelnut": "Hazelnut",
+  "food.plum": "Plum",
+  "food.saffron": "Saffron",
+  "food.beet": "Beet",
+  "food.anise": "Anise",
+  "food.grapefruit": "Grapefruit",
+  "food.rhubarb": "Rhubarb",
+  "food.kelp": "Kelp",
+  "food.tea": "Tea",
+  "food.kiwi": "Kiwi",
+  "food.pomegranate": "Pomegranate",
+  "food.molasses": "Molasses",
+  "food.bell_pepper": "Bell pepper",
+  "food.chili": "Chili",
+  "food.black_pepper": "Black pepper",
+  "food.sesame": "Sesame",
+  "food.pecan": "Pecan",
+  "food.oat": "Oat",
+  "food.pea": "Pea",
+  "food.date": "Date",
+  "food.tuna": "Common Tuna"
+ },
+ "zh": {
+  "title": "嗅觉与味觉混合器",
+  "lang.switch": "English",
+  "hero.title": "沿着厨师常用的搭配，嗅觉与味觉相互增强",
+  "hero.lede": "选择两种食物。条形图显示每种食物的五种基本味和十五个气味家族，以及每种感觉对另一种感觉的推动有多大。在食谱中经常同时出现的组合，推动作用最强。",
+  "ctl.foodA": "食物 A",
+  "ctl.foodB": "食物 B",
+  "ctl.share": "食物 A 占比：",
+  "ctl.strength": "效应强度：",
+  "ctl.percent": "{n}%",
+  "ctl.fitted": "拟合值",
+  "ctl.timesFitted": "拟合值的 {k} 倍",
+  "preset.pair": "{a}配{b}",
+  "panel.taste": "味觉",
+  "panel.tasteUnit": "log2(1 + 浓度 / 检测阈值)。1 表示恰好达到阈值，3 约为阈值的 7 倍。",
+  "panel.smell": "嗅觉",
+  "panel.smellUnit": "按气味效力加权，并缩放到最强的 1% 食物得分为 10。",
+  "key.base": "相互作用之前的混合",
+  "key.shiftA": "由食物 A 引起的变化",
+  "key.shiftB": "由食物 B 引起的变化",
+  "key.shiftBy": "由{food}引起的变化",
+  "row.aria": "{name} 从 {from} 到 {to}",
+  "read.zero": "效应强度为零时，混合结果只是两种食物的加权平均。",
+  "read.little": "这两种食物在食谱中很少同时出现，所以两种感觉都变化不大。",
+  "read.main": "<b>{taste}<\/b>上升最多，从 {from} 升至 {to}{drivers}。气味变化最大的是<b>{smell}<\/b>，由{by}推高，{swho}的贡献最大。",
+  "read.drivers1": "，主要来自{smells}气味，{who}的贡献最大",
+  "read.drivers2": "，主要来自{smells}气味，{who}的贡献最大",
+  "read.and": "和",
+  "how.title": "每种感觉都沿着熟悉的搭配推动另一种感觉",
+  "how.step1.title": "1. 描述每种食物",
+  "how.step1.text": "味觉来自实测的糖、盐、酸、游离谷氨酸和苦味化合物的含量，每项都除以其检测阈值。嗅觉来自该食物所列的芳香分子，每种分子按其气味效力以及它是否只出现在少数食物中加权，再归入 15 个气味家族。",
+  "how.step2.title": "2. 学习哪些搭配常在一起",
+  "how.step2.text": "在 56,192 份食谱中，我们统计每个气味家族与每种基本味同时出现的频率比随机预期高出多少（正点互信息）。焦糖和香草气味常伴随甜味，柑橘常伴随酸味，肉香和含硫气味常伴随鲜味。",
+  "how.step3.title": "3. 让每种感觉相互推动",
+  "how.step3.text": "气味会增强通常与之相伴的味道，味道也会增强通常与之相伴的气味。两种推动都是线性的，而且只会叠加。两个强度参数 g 和 h 根据已发表的感官研究拟合得出。",
+  "how.eqTaste": "味觉' = 味觉 + g · Cᵀ 嗅觉",
+  "how.eqSmell": "嗅觉' = 嗅觉 + h · C 味觉",
+  "how.matrix": "搭配矩阵 C",
+  "how.matrixNote": "颜色越深，表示该气味家族与该味道在食谱中同时出现的频率越高于随机预期。空白表示不高于随机预期。",
+  "fit.title": "拟合出的强度只依据少数几项研究",
+  "fit.g": "g，嗅觉对味觉的作用。基于 <span id=\"gn\"><\/span> 项实测效应拟合，相对变化的误差为 <span id=\"ge\"><\/span>。",
+  "fit.h": "h，味觉对嗅觉的作用。基于 <span id=\"hn\"><\/span> 项实测效应拟合，误差为 <span id=\"he\"><\/span>。数值较大，是因为糖能让评定的香气强度翻倍。",
+  "fit.dir": "方向检验正确。所有不符的都是抑制效应，而本模型无法产生抑制。",
+  "fit.dirCount": "{ok}/{n}",
+  "fit.measuredTitle": "用于拟合的实测效应",
+  "fit.dirTitle": "方向检验（未用于拟合）",
+  "ft.study": "研究",
+  "ft.stimulus": "刺激",
+  "ft.change": "实测变化",
+  "ft.model": "模型",
+  "ft.changeCell": "{odor}，{target} +{pct}",
+  "ft.aromaIntensity": "香气强度",
+  "dt.effect": "报告的效应",
+  "dt.more": "{odor}使{taste}增强",
+  "dt.less": "{odor}使{taste}减弱",
+  "dt.right": "正确",
+  "dt.wrong": "错误，模型只能叠加",
+  "odor.food": "{food}香气",
+  "odor.category": "{cat}气味",
+  "odor.molecule": "分子 {id}",
+  "molecule.638011": "柠檬醛",
+  "molecule.1183": "香兰素",
+  "molecule.19309": "呋喃酮",
+  "molecule.8369": "麦芽酚",
+  "molecule.18635": "甲硫基丙醛",
+  "molecule.19310": "二甲基三硫醚",
+  "caveats.title": "把这些数字当作草图，而不是预测",
+  "caveats.1": "支撑这些增益的实测效应很少，而且有几项研究没有报告糖或盐的用量，所以我们做了假设。效应大小取自论文摘要和综述，部分评分变化由我们自行换算成百分比。",
+  "caveats.2": "约 75% 的分子与食物关联使用的是推算的气味阈值（交叉验证 R2 为 <span id=\"cv\"><\/span>），因为只有 155 种芳香分子有实测阈值。",
+  "caveats.3": "FlavorDB 只说明某种分子存在于某种食物中，不说明含量。所有分子都用同一个名义浓度代替。",
+  "caveats.4": "游离谷氨酸和有机酸含量是我们整理的大致典型值，并非对某个具体样品的测量。根据化合物列表计算苦味时使用了假定的权重。",
+  "caveats.5": "模型是线性的，没有上限，因此气味变化可能超过任何真实食物。评分量表上的变化被当作模型单位来处理。",
+  "caveats.6": "食谱只会增加搭配强度，所以模型无法表现抑制作用，例如焦糖气味让饮料尝起来没那么酸。",
+  "caveats.7": "气味家族的划分比较粗。咖啡中带烘烤味的含硫化合物与洋葱、卷心菜被归入同一家族，因此模型把咖啡与鲜味联系在一起。",
+  "caveats.8": "由于醋、柑橘和葡萄酒随处可见，酸味在食谱中与许多气味家族同时出现，所以模型会提高大多数果香、乳香和木香类食物的酸味。",
+  "caveats.9": "约四分之三的食谱来自北美，所以这里的“熟悉”是指对北美饮食而言熟悉。",
+  "sources.title": "资料来源",
+  "sources.1": "芳香分子：FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0)。",
+  "sources.2": "食谱：Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196。",
+  "sources.3": "气味阈值：Abraham et al. 2012, via the Pyrfume data archive。",
+  "sources.4": "味觉化合物含量：USDA National Nutrient Database, SR28。",
+  "sources.5": "味觉阈值：Low et al. 2017, PLoS One 12:e0188784。",
+  "sources.6": "效应研究：Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260。",
+  "footer": "基于 <span id=\"nf\"><\/span> 种食物构建。这是对这一思路的讲解，不是研究级的预测工具。",
+  "taste.sweet": "甜味",
+  "taste.sour": "酸味",
+  "taste.salty": "咸味",
+  "taste.bitter": "苦味",
+  "taste.umami": "鲜味",
+  "smell.fruity": "果香",
+  "smell.citrus": "柑橘香",
+  "smell.floral": "花香",
+  "smell.vanilla": "香草香",
+  "smell.caramel": "焦糖香",
+  "smell.roasted": "坚果与烘烤香",
+  "smell.smoky": "烟熏香",
+  "smell.meaty": "肉香与高汤香",
+  "smell.green": "青草与清新香",
+  "smell.herbal": "草本与薄荷香",
+  "smell.spicy": "温热香料香",
+  "smell.earthy": "泥土香",
+  "smell.dairy": "黄油与乳香",
+  "smell.sulfurous": "含硫气味（洋葱与卷心菜）",
+  "smell.woody": "木香",
+  "smellword.fruity": "水果",
+  "smellword.citrus": "柑橘",
+  "smellword.floral": "花卉",
+  "smellword.vanilla": "香草",
+  "smellword.caramel": "焦糖",
+  "smellword.roasted": "烘烤",
+  "smellword.smoky": "烟熏",
+  "smellword.meaty": "肉类",
+  "smellword.green": "青草",
+  "smellword.herbal": "草本",
+  "smellword.spicy": "香料",
+  "smellword.earthy": "泥土",
+  "smellword.dairy": "乳制品",
+  "smellword.sulfurous": "含硫",
+  "smellword.woody": "木质",
+  "food.egg": "鸡蛋",
+  "food.butter": "黄油",
+  "food.onion": "洋葱",
+  "food.garlic": "大蒜",
+  "food.milk": "牛奶",
+  "food.cream": "淡奶油",
+  "food.tomato": "番茄",
+  "food.olive": "橄榄",
+  "food.vanilla": "香草",
+  "food.vinegar": "醋",
+  "food.cinnamon": "肉桂",
+  "food.parsley": "欧芹",
+  "food.chicken": "鸡肉",
+  "food.lemon": "柠檬",
+  "food.beef": "牛肉",
+  "food.cocoa": "可可",
+  "food.corn": "玉米",
+  "food.bread": "面包",
+  "food.scallion": "葱",
+  "food.mustard": "黄芥末酱",
+  "food.ginger": "姜",
+  "food.basil": "罗勒",
+  "food.celery": "芹菜",
+  "food.carrot": "胡萝卜",
+  "food.potato": "土豆",
+  "food.rice": "米饭",
+  "food.mushroom": "蘑菇",
+  "food.cumin": "孜然",
+  "food.oregano": "牛至",
+  "food.parmesan": "帕玛森奶酪",
+  "food.lime": "青柠",
+  "food.thyme": "百里香",
+  "food.cheddar": "切达奶酪",
+  "food.cream_cheese": "奶油奶酪",
+  "food.walnut": "核桃",
+  "food.nutmeg": "肉豆蔻",
+  "food.honey": "蜂蜜",
+  "food.apple": "苹果",
+  "food.almond": "杏仁",
+  "food.white_wine": "白葡萄酒",
+  "food.pork": "猪肉",
+  "food.bacon": "培根",
+  "food.raisin": "葡萄干",
+  "food.rosemary": "迷迭香",
+  "food.fish": "白肉鱼",
+  "food.cucumber": "黄瓜",
+  "food.coconut": "椰子",
+  "food.orange": "橙子",
+  "food.tamarind": "罗望子",
+  "food.buttermilk": "酪乳",
+  "food.pineapple": "菠萝",
+  "food.shrimp": "虾",
+  "food.coriander": "芫荽籽",
+  "food.cilantro": "香菜",
+  "food.bay": "月桂叶",
+  "food.red_wine": "红葡萄酒",
+  "food.ham": "火腿",
+  "food.mozzarella": "马苏里拉奶酪",
+  "food.turmeric": "姜黄",
+  "food.shallot": "红葱头",
+  "food.lettuce": "生菜",
+  "food.cider": "苹果酒",
+  "food.dill": "莳萝",
+  "food.cherry": "樱桃",
+  "food.strawberry": "草莓",
+  "food.yogurt": "酸奶",
+  "food.soybean": "大豆",
+  "food.soy_sauce": "酱油",
+  "food.peanut_butter": "花生酱",
+  "food.peanut": "花生",
+  "food.banana": "香蕉",
+  "food.cabbage": "卷心菜",
+  "food.mint": "薄荷",
+  "food.cranberry": "蔓越莓",
+  "food.fennel": "球茎茴香",
+  "food.sage": "鼠尾草",
+  "food.broccoli": "西兰花",
+  "food.turkey": "火鸡",
+  "food.pumpkin": "南瓜",
+  "food.raspberry": "树莓",
+  "food.coffee": "咖啡",
+  "food.avocado": "牛油果",
+  "food.sherry": "雪利酒",
+  "food.sake": "清酒",
+  "food.feta": "菲达奶酪",
+  "food.apricot": "杏",
+  "food.rum": "朗姆酒",
+  "food.crab": "蟹",
+  "food.peach": "桃",
+  "food.sweet_potato": "红薯",
+  "food.shiitake": "香菇",
+  "food.radish": "小萝卜",
+  "food.lamb": "羊肉",
+  "food.pear": "梨",
+  "food.blueberry": "蓝莓",
+  "food.salmon": "三文鱼",
+  "food.asparagus": "芦笋",
+  "food.blue_cheese": "蓝纹奶酪",
+  "food.mango": "芒果",
+  "food.horseradish": "辣根",
+  "food.cardamom": "小豆蔻",
+  "food.oyster": "牡蛎",
+  "food.grape": "葡萄",
+  "food.beer": "啤酒",
+  "food.hazelnut": "榛子",
+  "food.plum": "李子",
+  "food.saffron": "藏红花",
+  "food.beet": "甜菜根",
+  "food.anise": "茴芹籽",
+  "food.grapefruit": "西柚",
+  "food.rhubarb": "大黄",
+  "food.kelp": "海带",
+  "food.tea": "茶",
+  "food.kiwi": "猕猴桃",
+  "food.pomegranate": "石榴",
+  "food.molasses": "糖蜜",
+  "food.bell_pepper": "甜椒",
+  "food.chili": "辣椒",
+  "food.black_pepper": "黑胡椒",
+  "food.sesame": "芝麻",
+  "food.pecan": "碧根果",
+  "food.oat": "燕麦",
+  "food.pea": "豌豆",
+  "food.date": "椰枣",
+  "food.tuna": "金枪鱼"
+ }
+}
+</script>
 <script>
 {
+/* ---- Language support: English (en) and Simplified Chinese (zh) -------------
+ All page text lives in web/i18n.json, shaped {"en": {key: text}, "zh": {key: text}}.
+ pipeline/build_page.py embeds it in the <script id="i18n"> tag, next to the model.
+
+ - Static text: an element with data-i18n="key" gets its text set from the file.
+   data-i18n-html="key" sets its HTML instead; use it only when the text holds
+   markup, such as an empty <span id="..."> that the code below fills with a number.
+   The English text also stays in the HTML, so the page reads fine before JS runs.
+ - Text built in code: t('key') returns the text in the chosen language, falling
+   back to English, then to the key itself. tf('key', {name: value}) also fills
+   {name} slots. Escape values with esc() before passing them when the result
+   goes into innerHTML.
+ - Data labels: "food.<id>", "taste.<name>", "smell.<category>" (full label),
+   "smellword.<category>" (short word used inside sentences) and
+   "molecule.<PubChem CID>". A food or smell family that i18n.json does not list
+   yet shows its English label from the model in both languages.
+
+ To add a string: add the same key to "en" and to "zh" in web/i18n.json, then put
+ data-i18n="key" on the element (or call t('key') in code), and rebuild with
+ python3 -I pipeline/build_page.py.
+------------------------------------------------------------------------------ */
 const M=JSON.parse(document.getElementById('model').textContent);
-const T=M.tastes,S=M.smells,SL=M.smell_labels,C=M.C,F=M.foods;
-const TL=['Sweet','Sour','Salty','Bitter','Umami'];
+const I=JSON.parse(document.getElementById('i18n').textContent);
+const T=M.tastes,S=M.smells,C=M.C,F=M.foods;
+// The model's English labels fill any data label that i18n.json does not list.
+F.forEach(f=>{I.en['food.'+f.id]??=f.label});
+S.forEach((s,j)=>{I.en['smell.'+s]??=M.smell_labels[j];I.en['smellword.'+s]??=s});
+// Chosen language: a saved choice, else Chinese if the browser asks for it, else English.
+// Storage can throw inside a sandboxed iframe, so every access is wrapped.
+let saved=null;try{saved=localStorage.getItem('st-lang')}catch(e){}
+let lang=(saved==='en'||saved==='zh')?saved:(/^zh/i.test(navigator.language||'')?'zh':'en');
+const has=k=>k in I.en||k in I[lang];
+const t=k=>I[lang][k]??I.en[k]??k;
+const tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m);
+const tOr=(k,fb)=>has(k)?t(k):fb;  // translated text, or fb when the key is unknown
+const food=id=>t('food.'+id);
+let TL,SL;  // taste and smell labels in the chosen language, set by applyLang()
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(F.map(f=>[f.id,f]));
-const sorted=[...F].sort((a,b)=>a.label.localeCompare(b.label));
-const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.label)+'</option>').join('');
-$('fa').innerHTML=opts;$('fb').innerHTML=opts;
+function fillSelects(){
+  const va=$('fa').value,vb=$('fb').value;
+  const sorted=[...F].sort((a,b)=>food(a.id).localeCompare(food(b.id),lang==='zh'?'zh-Hans':undefined));
+  const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(food(f.id))+'</option>').join('');
+  $('fa').innerHTML=opts;$('fb').innerHTML=opts;
+  if(va)$('fa').value=va;if(vb)$('fb').value=vb;
+}
 const PRE=[['soy_sauce','garlic'],['vanilla','milk'],['strawberry','yogurt'],['lemon','honey'],['soy_sauce','garlic'],['coffee','cocoa'],['tomato','basil'],['beef','mushroom']].filter((p,i,a)=>a.findIndex(q=>q+''===p+'')===i);
 const presets=PRE.filter(p=>byId[p[0]]&&byId[p[1]]);
-$('pre').innerHTML=presets.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(byId[p[0]].label)+' and '+esc(byId[p[1]].label.toLowerCase())+'</button>').join('');
+function fillPresets(){
+  $('pre').innerHTML=presets.map((p,i)=>'<button type="button" data-i="'+i+'">'+tf('preset.pair',{a:esc(food(p[0])),b:esc(food(p[1]).toLowerCase())})+'</button>').join('');
+}
 const fmt=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
 const ct=s=>T.map((_,k)=>S.reduce((a,_,j)=>a+C[j][k]*s[j],0));
 const cs=t=>S.map((_,j)=>T.reduce((a,_,k)=>a+C[j][k]*t[k],0));
@@ -171,16 +713,16 @@ function rows(names,base,da,db){
   const mx=Math.max(1,...tot);
   return names.map((n,i)=>{
     const p=x=>(100*x/mx).toFixed(2)+'%';
-    return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+esc(n)+' '+fmt(base[i])+' to '+fmt(tot[i])+'"><i class="sb" style="width:'+p(base[i])+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
+    return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+tf('row.aria',{name:esc(n),from:fmt(base[i]),to:fmt(tot[i])})+'"><i class="sb" style="width:'+p(base[i])+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
   }).join('');
 }
 function draw(){
   const A=byId[$('fa').value],B=byId[$('fb').value];
   const w=$('mix').value/100,k=$('str').value/100,g=M.g*k,h=M.h*k;
-  $('mixv').textContent=Math.round(w*100)+' percent';
-  $('strv').textContent=k===1?'fitted':(k.toFixed(1)+' times fitted');
-  $('ka').textContent='Shift caused by '+A.label.toLowerCase();
-  $('kb').textContent='Shift caused by '+B.label.toLowerCase();
+  $('mixv').textContent=tf('ctl.percent',{n:Math.round(w*100)});
+  $('strv').textContent=k===1?t('ctl.fitted'):tf('ctl.timesFitted',{k:k.toFixed(1)});
+  $('ka').textContent=tf('key.shiftBy',{food:food(A.id).toLowerCase()});
+  $('kb').textContent=tf('key.shiftBy',{food:food(B.id).toLowerCase()});
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
   const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
@@ -190,44 +732,64 @@ function draw(){
   let bk=0,br=-1;T.forEach((_,i)=>{const r=dtA[i]+dtB[i];if(r>br){br=r;bk=i}});
   const dk=dtA[bk]+dtB[bk];
   const drv=S.map((_,j)=>[j,C[j][bk]*s0[j]]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2).map(x=>S[x[0]]);
-  const who=dtA[bk]>=dtB[bk]?A.label:B.label;
+  const who=food(dtA[bk]>=dtB[bk]?A.id:B.id);
   let sj=0,sm=-1;S.forEach((_,j)=>{const d=dsA[j]+dsB[j];if(d>sm){sm=d;sj=j}});
-  const swho=dsA[sj]>=dsB[sj]?A.label:B.label;
+  const swho=food(dsA[sj]>=dsB[sj]?A.id:B.id);
   const tdr=T.map((_,i)=>[i,C[sj][i]*t0[i]]).sort((a,b)=>b[1]-a[1])[0][0];
   let html;
-  if(k===0){html='With effect strength at zero, the mix is just the weighted average of the two foods.'}
-  else if(dk<0.05&&sm<0.05){html='These two foods share little in recipes, so neither sense moves much.'}
-  else{html='<b>'+esc(TL[bk])+'</b> rises most, from '+fmt(t0[bk])+' to '+fmt(t0[bk]+dk)+(drv.length?', mostly from the '+esc(drv.join(' and '))+(drv.length>1?' smells':' smell')+', led by '+esc(who.toLowerCase())+'.':'.')+' The biggest smell shift is <b>'+esc(SL[sj].toLowerCase())+'</b>, pushed up by the '+esc(TL[tdr].toLowerCase())+' taste, led by '+esc(swho.toLowerCase())+'.'}
+  if(k===0){html=esc(t('read.zero'))}
+  else if(dk<0.05&&sm<0.05){html=esc(t('read.little'))}
+  else{
+    // read.main holds the sentence; read.drivers1/2 is the optional middle part (one or two smell families)
+    const drivers=drv.length?tf(drv.length>1?'read.drivers2':'read.drivers1',{smells:esc(drv.map(s=>t('smellword.'+s)).join(t('read.and'))),who:esc(who.toLowerCase())}):'';
+    html=tf('read.main',{taste:esc(TL[bk]),from:fmt(t0[bk]),to:fmt(t0[bk]+dk),drivers,smell:esc(SL[sj].toLowerCase()),by:esc(TL[tdr].toLowerCase()),swho:esc(swho.toLowerCase())});
+  }
   $('read').innerHTML=html;
   try{localStorage.setItem('st-mix',JSON.stringify([A.id,B.id,$('mix').value,$('str').value]))}catch(e){}
 }
-// heatmap
-{
+function renderHeatmap(){
   const mx=Math.max(...C.flat());
   $('hm').innerHTML='<thead><tr><th></th>'+TL.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
     SL.map((n,j)=>'<tr><th>'+esc(n)+'</th>'+T.map((_,k)=>{const v=C[j][k],a=v/mx;return '<td style="background:color-mix(in srgb,var(--b) '+Math.round(a*100)+'%,transparent);color:'+(a>0.55?'#fff':'inherit')+'">'+(v>0?v.toFixed(2):'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
 }
-// fit tables
-{
+// fit tables and the figures above them (study names and notes stay in English)
+function renderFit(){
   const fr=M.fit_rows;
-  const odor=o=>{const [k,r]=o.split(':');if(k==='food')return (byId[r]?byId[r].label:r)+' aroma';if(k==='category')return r+' aroma';return({'638011':'Citral','1183':'Vanillin','19309':'Furaneol','8369':'Maltol','18635':'Methional','19310':'Dimethyl trisulfide'}[r]||('molecule '+r))};
-  const tgt=r=>r.direction==='odor_to_taste'?r.target:'aroma intensity';
+  const odor=o=>{const [k,r]=o.split(':');if(k==='food')return tf('odor.food',{food:tOr('food.'+r,r)});if(k==='category')return tf('odor.category',{cat:tOr('smellword.'+r,r)});return tOr('molecule.'+r,tf('odor.molecule',{id:r}))};
+  const taste=x=>tOr('taste.'+x,x).toLowerCase();
+  const tgt=r=>r.direction==='odor_to_taste'?taste(r.target):t('ft.aromaIntensity');
   const pct=x=>(x*100).toFixed(0)+'%';
   const fit=fr.filter(r=>r.use==='fit');
-  $('ft').innerHTML='<thead><tr><th>Study</th><th>Stimulus</th><th>Measured change</th><th>Model</th></tr></thead><tbody>'+fit.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(r.note)+'</td><td class="num">'+esc(odor(r.odor))+', '+esc(tgt(r))+' +'+pct(+r.observed)+'</td><td class="num">+'+pct(r.predicted)+'</td></tr>').join('')+'</tbody>';
+  $('ft').innerHTML='<thead><tr><th>'+esc(t('ft.study'))+'</th><th>'+esc(t('ft.stimulus'))+'</th><th>'+esc(t('ft.change'))+'</th><th>'+esc(t('ft.model'))+'</th></tr></thead><tbody>'+fit.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(r.note)+'</td><td class="num">'+tf('ft.changeCell',{odor:esc(odor(r.odor)),target:esc(tgt(r)),pct:pct(+r.observed)})+'</td><td class="num">+'+pct(r.predicted)+'</td></tr>').join('')+'</tbody>';
   const dir=fr.filter(r=>r.use==='direction');
-  $('dt').innerHTML='<thead><tr><th>Study</th><th>Effect reported</th><th>Model</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(odor(r.odor))+' made it taste '+(r.observed==='+'?'more ':'less ')+esc(r.target)+'</td><td class="ok">'+(r.sign_ok?'Right':'Wrong, the model only adds')+'</td></tr>').join('')+'</tbody>';
+  $('dt').innerHTML='<thead><tr><th>'+esc(t('ft.study'))+'</th><th>'+esc(t('dt.effect'))+'</th><th>'+esc(t('ft.model'))+'</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+tf(r.observed==='+'?'dt.more':'dt.less',{odor:esc(odor(r.odor)),taste:esc(taste(r.target))})+'</td><td class="ok">'+esc(t(r.sign_ok?'dt.right':'dt.wrong'))+'</td></tr>').join('')+'</tbody>';
   $('gv').textContent=M.g.toFixed(2);$('gn').textContent=M.fit.g.n;$('ge').textContent=M.fit.g.rmse.toFixed(2);
   $('hv').textContent=M.h.toFixed(0);$('hn').textContent=M.fit.h.n;$('he').textContent=M.fit.h.rmse.toFixed(2);
-  $('dv').textContent=M.meta.direction_checks_ok+' of '+M.meta.direction_checks;
+  $('dv').textContent=tf('fit.dirCount',{ok:M.meta.direction_checks_ok,n:M.meta.direction_checks});
   $('cv').textContent=M.meta.odor_threshold_cv_r2.toFixed(2);
   $('nf').textContent=M.meta.foods;
 }
+// Put every piece of text in the chosen language. draw() is called separately.
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-Hans':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  // data-i18n-html first resets the empty <span id> slots, which renderFit() refills
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
+  const b=$('lang');b.textContent=t('lang.switch');b.lang=lang==='zh'?'en':'zh-Hans';
+  TL=T.map(x=>t('taste.'+x));SL=S.map(x=>t('smell.'+x));
+  fillSelects();fillPresets();renderHeatmap();renderFit();
+}
+applyLang();
 let st=null;try{st=JSON.parse(localStorage.getItem('st-mix'))}catch(e){}
 if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix').value=st[2];$('str').value=st[3]}
 else{$('fa').value='soy_sauce';$('fb').value='garlic'}
 ['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+$('lang').addEventListener('click',()=>{
+  lang=lang==='zh'?'en':'zh';
+  try{localStorage.setItem('st-lang',lang)}catch(e){}
+  applyLang();draw();
+});
 draw();
 }
 </script>

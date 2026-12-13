@@ -18,7 +18,7 @@ The interactive page is published privately as "Smell and taste mixer" (https://
 ```
 bash pipeline/fetch_data.sh              # clones the 4 data sources into data/raw (about 120 MB), pinned commits
 python3 -I pipeline/build.py             # writes data/out/*
-python3 -I pipeline/build_page.py        # embeds data/out/model.json into web/index.html
+python3 -I pipeline/build_page.py        # embeds data/out/model.json and web/i18n.json into web/index.html
 ```
 
 You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the raw data lives elsewhere.
@@ -29,7 +29,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 |---|---|
 | `pipeline/fetch_data.sh` | Downloads the raw data at fixed commits |
 | `pipeline/build.py` | The whole model: vectors, pairing matrix, fit, outputs |
-| `pipeline/build_page.py` | Builds the page from the template and model |
+| `pipeline/build_page.py` | Builds the page from the template, the model and the page text |
 | `data/curated/foods.csv` | 125 foods, with recipe names, FlavorDB entity, USDA food number, and curated free glutamate and organic acid |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
@@ -40,6 +40,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/out/fit_report.csv` | Every effect with its observed and predicted value |
 | `data/out/model.json` | Everything the page needs |
 | `web/template.html`, `web/index.html` | The page, before and after the model is embedded |
+| `web/i18n.json` | All page text in English (`en`) and Simplified Chinese (`zh`), by key. The page has an English / 中文 switch; the comment at the top of the script in `web/template.html` explains how to add a string |
 
 ## Data sources
 

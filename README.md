@@ -34,7 +34,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
-| `data/curated/effect_sizes.csv` | The 108 published effects used to fit and check the model, with sources |
+| `data/curated/effect_sizes.csv` | The 109 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
@@ -92,8 +92,8 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 |---|---|---|
 | g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 3.32, RMSE 0.16, LOO 0.21 |
 | h, taste to smell (9 effects) | 51.2, RMSE 0.78, LOO 0.87 | 1.44, RMSE 0.59, LOO 0.71, R2 0.37 |
-| Direction checks, none fitted | 50 of 65 | 51 of 65 |
-| Of those, clean checks: added after the first version and used for no model choice | 38 of 50 | 39 of 50 |
+| Direction checks, none fitted | 51 of 66 | 52 of 66 |
+| Of those, clean checks: added after the first version and used for no model choice | 39 of 51 | 40 of 51 |
 | Of those, measured decreases | 0 of 14 | 5 of 14 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
@@ -121,7 +121,7 @@ Taste to smell (`h`), all from Green, Nachtigal, Hammond and Lim 2012, Chemical 
 - Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty smells and acid lifts none.
 - Held out, not fitted: sucrose in vanilla custard raised vanilla flavour about 10-fold (0.95 log units), from below barely detectable. Both versions underpredict it.
 
-Direction checks, not fitted (51 of 65 right, first version 50 of 65). The 11 from the first version:
+Direction checks, not fitted (52 of 66 right, first version 51 of 66). The 11 from the first version:
 
 - Right now and before: caramel and strawberry aroma raise sweetness (Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627); vanilla raises sweetness (Labbe et al. 2006, Food Quality and Preference); fish aroma raises saltiness (Nasri et al. 2011); methional and dimethyl trisulfide raise saltiness (Gao et al. 2022, Foods 11(15):2260).
 - Fixed by suppression: caramel lowers sourness (Stevenson 1999); citral lowers saltiness (Green 2012).
@@ -150,7 +150,7 @@ Added after that, 28 more checks and 16 held-out sizes:
 - Alfaro, Crowder, Sarma, Arthur and Pepino 2021, Chemical Senses 46:bjab026: without a nose clip, sucrose with strawberry extract tasted sweeter and coffee more bitter (both right), and citric acid with lemon extract more sour (wrong at first, because lemon's smell borrowed more sweetness than sourness, and the borrowed sweetness held sourness back). A smell family's borrowed taste now holds back only tastes the family goes with less, so citrus no longer holds back its own sourness. Right now; this check guided that rule, so it no longer counts as a test. The rule changed no other check.
 - Shan, Pu, Cao, Shi, Li, Xiong, Li, Sun and Zhang 2024, Food Chemistry: X 22:101339: six yeast extract odorants raised the saltiness of 5 g/L NaCl: 2-methylpyrazine, 2,6-dimethylpyrazine, 2-methyl-3-furanthiol, furfuryl mercaptan, thiazole and 4-methylpentanoic acid (all 6 right in both versions). Here 2,6-dimethylpyrazine raised saltiness, while Gao 2022 found it lowered saltiness at its highest level.
 
-Added last, after every model choice above, as a fresh test (9 of 15 right in both versions, plus eight held-out sizes):
+Added last, after every model choice above, as a fresh test (10 of 16 right in both versions, plus eight held-out sizes):
 
 - King, Duineveld, Arents, Meyners, Schroff and Soekhai 2007, Food Quality and Preference 18:286: raising sugar from 8 to 12 Brix in apple and orange drinks raised fruity aroma (right) and lowered green aroma (wrong: sugar has no way to lower a smell).
 - Arvisenet et al. 2018, Food Quality and Preference: in model wines, raising sugar from 5 to 80 g/L raised fruity aroma (right).
@@ -163,16 +163,17 @@ Added last, after every model choice above, as a fresh test (9 of 15 right in bo
 - Xiao et al. 2024, Food Chemistry: X 24:101853: trans-2-decenal, a green and fatty aldehyde from orange, lowered the sweetness of 5 percent sucrose, as did most of 11 similar compounds (wrong in both versions: the model links it to fruity and floral smells that pair with sweetness).
 - Nishimura et al. 2016, Food Chemistry 196:577: adding up to 0.3 percent MSG to a model chicken soup raised its aroma up to 2.5-fold. Held out as a size. The current version predicts +25 percent and the first +330 percent, so MSG's lift on meaty aroma, which reuses sugar's strength, is probably too weak now.
 - Linscott and Lim 2016, Food Quality and Preference 48:1, as summarised by Wise and Ledyard 2022: retronasal chicken and soy sauce aroma did not change the savoriness of MSG. Held out as sizes of zero. Both versions predict a rise (the current one +28 and +11 percent), though Wise found onion aroma raised savoriness 76 percent, so the evidence on smell lifting umami is mixed.
+- Batenburg, Landrieu, van der Velden and Smit, Salt enhancement by aroma compounds (Expression of Multidisciplinary Flavour Science, pp. 51-54): cutting salt by 30 percent in beef bouillon lowered its beef and other aroma ratings, so salt lifts beef aroma (right in both versions). No test statistics were given, so it is a direction check only, and the salt levels were assumed.
 
 Three of these fresh studies (King, Gous, Tsitlakidou) agree that more sugar lowers sharp green or citrus notes in fruit drinks, while Veldhuizen and Lim found sugar raised lemon and citral. The model can only let sugar lift a smell it pairs with, so it misses the drops; we left that as is rather than add a rule chosen after seeing these checks.
 
 Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 14 measured decreases, the current model gets 5 right and the first version none. The price is 3 increases that the first version got right: chocolate's sourness (Loi 2025) and 3-methyl-1-butanol's saltiness (Manabe 2020), held back by borrowed sweetness, and vanillin's sourness (Green 2012), since vanilla no longer lends sourness. Herbs raising saltiness (Kohri 2020) is missed by both versions.
 
-Which settings were chosen after seeing checks: only borrowed sweetness and bitterness suppress (after the cocoa checks, Labbe 2006 and Loi 2025); salt and MSG lift only meaty smells (after Wise's MSG on onion, a held-out size); a smell's own main lift wins (after Alfaro's lemon); acid lifts fruity smells (after Pfeiffer's acid). Kohri's and Manabe's misses were also in view when the lemon rule was chosen; it changed neither. Leaving out the checks that guided a choice and the 11 from the first version leaves 50 clean checks: the current version gets 39 and the first version 38. The suppression scale `lam` was fixed at 1 before any of these checks; 0.5 scores the same.
+Which settings were chosen after seeing checks: only borrowed sweetness and bitterness suppress (after the cocoa checks, Labbe 2006 and Loi 2025); salt and MSG lift only meaty smells (after Wise's MSG on onion, a held-out size); a smell's own main lift wins (after Alfaro's lemon); acid lifts fruity smells (after Pfeiffer's acid). Kohri's and Manabe's misses were also in view when the lemon rule was chosen; it changed neither. Leaving out the checks that guided a choice and the 11 from the first version leaves 51 clean checks: the current version gets 40 and the first version 39. The suppression scale `lam` was fixed at 1 before any of these checks; 0.5 scores the same.
 
 The two versions disagree on only 9 direction checks: the current one alone gets 5 right (mostly decreases: Isogai's sweet and bitter odors, Gous's grapefruit aroma on bitterness, Stevenson's caramel on sourness, Green's citral on saltiness) and the first version alone gets 4 (Green's vanillin and Loi's chocolate on sourness, Manabe's soy sauce alcohol on saltiness, Gous's naringin on grapefruit aroma). That split is no real difference (sign test p = 1). Where the current version is clearly better is the held-out sizes, above all the taste to smell ones, where the first version predicted large lifts that were not there.
 
-Read but not used: Zhao et al. 2025 (Foods 14:3041) found that sulfur, pyrazine and limonene odorants raised MSG's umami, but the rise stayed when the nose was clipped, so it is not clearly a smell effect. Gao et al. 2022 also found two pyrazines with no effect on saltiness, but its forced-choice method gives no sizes. Hewson et al. 2008 (Food Quality and Preference 19:3) found that adding sugars and acids raised citrus flavour, but what we could read does not say which tastant did what. Nahon et al. 1998 (Chemical Senses 23:59) reported orange flavour rising with sucrose and maltitol mixtures, with numbers only behind a paywall.
+Read but not used: Zhao et al. 2025 (Foods 14:3041) found that sulfur, pyrazine and limonene odorants raised MSG's umami, but the rise stayed when the nose was clipped, so it is not clearly a smell effect. Gao et al. 2022 also found two pyrazines with no effect on saltiness, but its forced-choice method gives no sizes. Hewson et al. 2008 (Food Quality and Preference 19:3) found that adding sugars and acids raised citrus flavour, but what we could read does not say which tastant did what. Nahon et al. 1998 (Chemical Senses 23:59) reported orange flavour rising with sucrose and maltitol mixtures, with numbers only behind a paywall. Suess, Brockhoff, Meyerhof and Hofmann 2018 (Journal of Agricultural and Food Chemistry 66:2301) found that (R)-citronellal cut the bitterness of caffeine by 32 percent, but it does so by blocking two bitter taste receptors, not through smell, which this model does not cover. Paravisini et al. 2019 (PLoS ONE 14:e0223280) found that seven bitter compounds changed coffee aroma notes differently, but had no aroma-alone control to size a change against.
 
 ## Substitutions and choices
 

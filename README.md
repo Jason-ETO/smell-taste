@@ -34,7 +34,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
-| `data/curated/effect_sizes.csv` | The 68 published effects used to fit and check the model, with sources |
+| `data/curated/effect_sizes.csv` | The 71 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
@@ -92,7 +92,7 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 |---|---|---|
 | g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 3.66, RMSE 0.16, LOO 0.21 |
 | h, taste to smell (9 effects) | 51.2, RMSE 0.78, LOO 0.87 | 1.44, RMSE 0.59, LOO 0.71, R2 0.37 |
-| Direction checks, none fitted | 26 of 34 | 28 of 34 |
+| Direction checks, none fitted | 29 of 37 | 31 of 37 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
 | Held out: onion aroma and vanillin on all five tastes, 2 rises and 8 nulls (Wise and Ledyard 2022) | error 0.21 | error 0.18 |
@@ -114,7 +114,7 @@ Taste to smell (`h`), all from Green, Nachtigal, Hammond and Lim 2012, Chemical 
 - Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty smells and acid lifts none.
 - Held out, not fitted: sucrose in vanilla custard raised vanilla flavour about 10-fold (0.95 log units), from below barely detectable. Both versions underpredict it.
 
-Direction checks, not fitted (28 of 34 right, first version 26 of 34). The 11 from the first version:
+Direction checks, not fitted (31 of 37 right, first version 29 of 37). The 11 from the first version:
 
 - Right now and before: caramel and strawberry aroma raise sweetness (Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627); vanilla raises sweetness (Labbe et al. 2006, Food Quality and Preference); fish aroma raises saltiness (Nasri et al. 2011); methional and dimethyl trisulfide raise saltiness (Gao et al. 2022, Foods 11(15):2260).
 - Fixed by suppression: caramel lowers sourness (Stevenson 1999); citral lowers saltiness (Green 2012).
@@ -127,16 +127,17 @@ Added in this version, 11 checks:
 - Isogai and Wise 2016, Chemical Senses 41:557: a sweet-smelling aroma raised sweetness and lowered bitterness, and a bitter-smelling aroma raised bitterness and lowered sweetness (all 4 right; the odors are not named in the abstract, so we used caramel and roasted).
 - Linscott 2015 (Oregon State University MS thesis) and Linscott and Lim 2016, Food Quality and Preference 48:1: 0.18 M NaCl and MSG each raised retronasal chicken and soy sauce aroma (all 4 right).
 
-Added after that, 12 more checks and 3 held-out sizes:
+Added after that, 15 more checks and 15 held-out sizes:
 
 - Gao, Wang, Zhang, Chen, Wang and Sun 2022, Foods 11(15):2260, doi 10.3390/foods11152260: in 0.3 percent NaCl, three more Douchi odorants raised saltiness (2-ethyl-3,5-dimethylpyrazine, 2,5-dimethylpyrazine, 3-(methylthio)propanol; all right), and 2,6-dimethylpyrazine at its highest level lowered it (wrong: the model has no way for a savory smell to lower saltiness).
 - Dai et al. 2025, Foods 14(6):1034, doi 10.3390/foods14061034: six watermelon juice odorants raised the sweetness of 2.5 percent fructose, which we took as 3 percent sucrose. For three the paper gives the size (2,4-hexadienal +1.67, ethyl propionate +1.08, ethyl acetate +0.83 points over a reference score of 5), so those are held out and their size predicted: +21, +9 and +20 percent against +33, +22 and +17 measured, an error of 0.10, close to the in-sample error of 0.16. The other three (octanal, 2-octenal, geranyl acetone) are direction checks (all right).
 - Green et al. 2012: furaneol raised the sweetness of sucrose (right).
+- Djordjevic, Zatorre and Jones-Gotman 2004, Experimental Brain Research 159:405: strawberry odor raised sweetness and soy sauce odor raised saltiness; Chokumnoyporn et al. 2015, International Journal of Food Science and Technology 50:2215: soy sauce odor made 20 mM NaCl saltier (all 3 right).
 - Wise and Ledyard 2022, Chemosensory Perception 15(2):70-86, all held out: an onion thiol (300 ppb, standing in as the sulfurous family, since FlavorDB lacks it) raised the savory taste of 18 mM MSG by 76 percent (predicted +48) and changed no other taste; vanillin raised the sweetness of 200 mM sucrose by 55 percent (predicted +10, a clear underprediction at this high sugar level) and changed no other taste (predicted -16 percent for sourness, from borrowed sweetness); MSG and sucrose did not change onion aroma.
 - Loi, McClure, Hayes and Hopfer 2025, Food Quality and Preference 132:105584: smelling 100 percent chocolate while eating it raised its bitterness (right) and sourness (wrong, because cocoa's borrowed sweetness holds sourness back; right in the first version).
 - Hort and Hollowood 2004 and Davidson et al. 1999, both as summarised in Spence 2021, Foods 10(7):1570: sweetness raised banana (isoamyl acetate) and mint flavour (both right).
 
-Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 8 measured decreases, the current model gets 4 right and the first version got none. The price is 2 of 26 increases: chocolate's sourness (Loi 2025), held back by cocoa's borrowed sweetness, and vanillin's sourness (Green 2012), since vanilla no longer lends sourness.
+Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 8 measured decreases, the current model gets 4 right and the first version got none. The price is 2 of 29 increases: chocolate's sourness (Loi 2025), held back by cocoa's borrowed sweetness, and vanillin's sourness (Green 2012), since vanilla no longer lends sourness.
 
 ## Substitutions and choices
 

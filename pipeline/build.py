@@ -279,8 +279,38 @@ for name, mat in [("congruence_C.csv", C), ("congruence_signed_pmi.csv", PMI)]:
         for c, r in zip(CATS, mat):
             w.writerow([c] + [round(float(x), 4) for x in r])
 
-# ---------------------------------------------------------------- fit g and h
+# ---------------------------------------------------------------- fit the interaction
+# Smell to taste. A smell acts like a small amount of the tastes it usually comes
+# with in recipes (a "phantom" taste, p = C^T s). That phantom taste then suppresses
+# other tastes the way real tastes suppress each other in mixtures (matrix K, from
+# Keast and Breslin 2003), scaled by lam = 1 (K taken at face value, not tuned).
+# Only citrus smells make a phantom sour taste: sourness meets nearly every fruity,
+# dairy and woody smell in recipes because vinegar, citrus juice and wine are
+# everywhere, and no study found those smells raising sourness.
+#   t' = t + g * (I - lam*K) (C*G)^T s
+# Taste to smell. Only the pairs with evidence lift aroma: sugar lifts every smell it
+# pairs with in recipes, salt and MSG lift savory smells only, sour and bitter lift
+# nothing (data/curated/taste_to_smell.csv).
+#   s' = s + H t,  H[j,k] = h_k * C[j,k] * gate[j,k]
 L_ODOR = float(np.median(np.linalg.norm(S, axis=1)))  # "moderate" odor = median food smell strength (vector length)
+
+sup = {r["target"]: r for r in read_csv(os.path.join(CUR, "taste_suppression.csv"))}
+K = np.array([[float(sup[tk][src]) for src in TASTES] for tk in TASTES])
+t2s = {r["taste"]: r for r in read_csv(os.path.join(CUR, "taste_to_smell.csv"))}
+GATE = np.zeros((len(CATS), len(TASTES)))
+for k, tk in enumerate(TASTES):
+    lifts = t2s[tk]["lifts"]
+    if lifts == "all":
+        GATE[:, k] = 1.0
+    elif lifts != "none":
+        for c in lifts.split(";"):
+            GATE[CATS.index(c), k] = 1.0
+G_O2T = np.ones((len(CATS), len(TASTES)))   # which smells make a phantom taste
+G_O2T[:, TASTES.index("sour")] = 0.0
+G_O2T[CATS.index("citrus"), TASTES.index("sour")] = 1.0
+CP = C * G_O2T
+LAM = 1.0
+H_REL = np.array([0.0 if t2s[tk]["gain"] == "0" else 1.0 for tk in TASTES])  # h_k relative to h_sweet
 
 
 def odor_stimulus(kind, ref):
@@ -305,66 +335,152 @@ def taste_stimulus(taste, pct):
 
 
 effects = read_csv(os.path.join(CUR, "effect_sizes.csv"))
-fit_rows = {"odor_to_taste": [], "taste_to_odor": []}
-checks = []
+recs = []
 for e in effects:
     s0 = odor_stimulus(e["odor_kind"], e["odor_ref"])
     t0 = taste_stimulus(e["taste"], float(e["taste_pct"]))
+    obs = e["observed"]
+    rec = {"id": e["id"], "use": e["use"], "direction": e["direction"], "source": e["source"], "note": e["note"],
+           "odor": f"{e['odor_kind']}:{e['odor_ref']}", "target": e["target"], "taste": e["taste"], "s0": s0, "t0": t0}
     if e["direction"] == "odor_to_taste":
-        k = TASTES.index(e["target"])
-        x = float((C.T @ s0)[k] / t0[k])           # predicted relative change per unit g
-        obs = e["observed"]
+        k = TASTES.index(e["target"]); rec["k"] = k
         if obs.startswith("conc:"):                  # concentration-equivalent effect
-            frac = float(obs.split(":")[1])
-            pct = float(e["taste_pct"])
+            frac = float(obs.split(":")[1]); pct = float(e["taste_pct"])
             lo = compress(pct * (1 - frac) / TTHR[e["taste"]])
-            obs_rel = float((t0[k] - lo) / lo)
-        elif obs in "+-":
-            obs_rel = obs
-        else:
-            obs_rel = float(obs)
+            obs = float((t0[k] - lo) / lo)
     else:
-        p = s0 / L_ODOR                     # unit vector: the odor's own quality
-        if e["taste_pct_to"]:
-            t1 = taste_stimulus(e["taste"], float(e["taste_pct_to"]))
-            dt = t1 - t0
-        else:
-            dt = t0
-        x = float((C @ dt) @ p / L_ODOR)     # shift along the odor's own direction, relative
-        obs_rel = float(e["observed"]) if e["observed"] not in "+-" else e["observed"]
-    rec = {"id": e["id"], "use": e["use"], "direction": e["direction"], "x": x, "observed": obs_rel,
-           "source": e["source"], "note": e["note"], "odor": f"{e['odor_kind']}:{e['odor_ref']}",
-           "target": e["target"]}
-    if e["use"] == "fit":
-        fit_rows[e["direction"]].append(rec)
+        rec["dt"] = (taste_stimulus(e["taste"], float(e["taste_pct_to"])) - t0) if e["taste_pct_to"] else t0
+        rec["p"] = s0 / L_ODOR               # unit vector: the odor's own quality
+    rec["observed"] = obs if obs in ("+", "-") else float(obs)
+    recs.append(rec)
+
+
+def o2t_terms(r, lam, Cm=None):
+    """Relative change of the target taste per unit g (specific) and per unit a (general)."""
+    Cm = CP if Cm is None else Cm
+    k = r["k"]
+    spec = ((np.eye(len(TASTES)) - lam * K) @ (Cm.T @ r["s0"]))[k] / r["t0"][k]
+    return float(spec), float(np.linalg.norm(r["s0"]) / L_ODOR)
+
+
+def t2o_term(r, Hm):
+    """Relative change of the odor along its own direction per unit h."""
+    return float((Hm @ r["dt"]) @ r["p"] / L_ODOR)
+
+
+def lsq(X, y, nonneg=True):
+    X = np.atleast_2d(np.asarray(X, float)); y = np.asarray(y, float)
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    if nonneg and (beta < 0).any():          # tiny active-set step: drop negative terms
+        keep = beta > 0
+        beta = np.zeros_like(beta)
+        if keep.any():
+            beta[keep] = np.linalg.lstsq(X[:, keep], y, rcond=None)[0]
+    return beta
+
+
+def stats(y, yhat):
+    y = np.asarray(y); yhat = np.asarray(yhat)
+    ss_res = float(((y - yhat) ** 2).sum()); ss_tot = float(((y - y.mean()) ** 2).sum())
+    return {"rmse": math.sqrt(ss_res / len(y)), "r2_vs_mean": (1 - ss_res / ss_tot) if ss_tot else None}
+
+
+def loo(X, y):
+    """Leave-one-out RMSE: refit without each row and predict it."""
+    X = np.asarray(X, float); y = np.asarray(y, float); err = []
+    for i in range(len(y)):
+        m = np.arange(len(y)) != i
+        err.append(y[i] - X[i] @ lsq(X[m], y[m]))
+    return math.sqrt(float(np.mean(np.square(err))))
+
+
+o2t_fit = [r for r in recs if r["direction"] == "odor_to_taste" and r["use"] == "fit"]
+t2o_fit = [r for r in recs if r["direction"] == "taste_to_odor" and r["use"] == "fit"]
+checks = [r for r in recs if r["use"] == "direction"]
+holdout = [r for r in recs if r["use"] == "holdout"]
+# The 11 direction checks of the first version tune lam; checks added later are held out.
+FIRST_CHECKS = {"stevenson_caramel_sweet", "stevenson_caramel_sour", "stevenson_strawberry_sweet",
+                "stevenson_maltol_sweet", "labbe_vanilla_sweet", "labbe_cocoa_bitter", "nasri_sardine_salty",
+                "gao_methional_salty", "gao_dmts_salty", "green_vanillin_sour", "green_citral_salty"}
+
+
+def fit_model(lam, version="new"):
+    """Fit (g, a, h) for one suppression scale. version 'old' is the first model:
+    no suppression, no general lift, symmetric taste to smell through C."""
+    if version == "old":
+        Xg = [[o2t_terms(r, 0.0, C)[0]] for r in o2t_fit]
+        Hm = C.copy()
     else:
-        checks.append(rec)
+        Xg = [[o2t_terms(r, lam)[0]] for r in o2t_fit]
+        Hm = C * GATE * H_REL
+    yg = [r["observed"] for r in o2t_fit]
+    bg = lsq(Xg, yg)
+    Xh = [[t2o_term(r, Hm)] for r in t2o_fit]
+    yh = [r["observed"] for r in t2o_fit]
+    bh = lsq(Xh, yh)
+    m = {"lam": lam, "g": float(bg[0]), "h": float(bh[0]), "Hm": Hm,
+         "version": version}
+    m["fit_g"] = {**stats(yg, np.asarray(Xg) @ bg), "n": len(yg), "loo_rmse": loo(Xg, yg)}
+    m["fit_h"] = {**stats(yh, np.asarray(Xh) @ bh), "n": len(yh), "loo_rmse": loo(Xh, yh)}
+    return m
 
-gains = {}
-for d, key in [("odor_to_taste", "g"), ("taste_to_odor", "h")]:
-    xs = np.array([r["x"] for r in fit_rows[d]]); ys = np.array([r["observed"] for r in fit_rows[d]])
-    gain = float(xs @ ys / (xs @ xs))
-    ss_res = float(((ys - gain * xs) ** 2).sum()); ss_tot = float(((ys - ys.mean()) ** 2).sum())
-    gains[key] = {"value": gain, "n": int(len(xs)), "r2_vs_mean": 1 - ss_res / ss_tot if ss_tot else None,
-                  "rmse": math.sqrt(ss_res / len(xs))}
-    for r in fit_rows[d]:
-        r["predicted"] = gain * r["x"]
-    log(f"{key} = {gain:.4f} from {len(xs)} effects; RMSE {gains[key]['rmse']:.2f}")
 
-for r in checks:
-    r["predicted"] = gains["g"]["value"] * r["x"]
-    want = 1 if r["observed"] == "+" else -1
-    r["sign_ok"] = bool(np.sign(r["predicted"]) == want)
-n_ok = sum(r["sign_ok"] for r in checks)
-log(f"direction checks: {n_ok} of {len(checks)} signs match")
+def predict(m, r):
+    if r["direction"] == "odor_to_taste":
+        if m["version"] == "old":
+            return m["g"] * o2t_terms(r, 0.0, C)[0]
+        return m["g"] * o2t_terms(r, m["lam"])[0]
+    return m["h"] * t2o_term(r, m["Hm"])
+
+
+def sign_ok(m, r):
+    pr = predict(m, r)
+    return bool(np.sign(pr) == (1 if r["observed"] == "+" else -1)) and abs(pr) > 1e-9
+
+
+def score(m, ids=None):
+    rs = [r for r in checks if ids is None or r["id"] in ids]
+    return sum(sign_ok(m, r) for r in rs), len(rs)
+
+
+old = fit_model(0.0, "old")
+new = fit_model(LAM)
+later = {r["id"] for r in checks} - FIRST_CHECKS
+log(f"old model: g = {old['g']:.3f} (RMSE {old['fit_g']['rmse']:.3f}, LOO {old['fit_g']['loo_rmse']:.3f}), "
+    f"h = {old['h']:.1f} (RMSE {old['fit_h']['rmse']:.3f}, LOO {old['fit_h']['loo_rmse']:.3f}); "
+    f"checks first {score(old, FIRST_CHECKS)}, later {score(old, later)}")
+log(f"new model: lam = {LAM}, g = {new['g']:.3f} (RMSE {new['fit_g']['rmse']:.3f}, "
+    f"LOO {new['fit_g']['loo_rmse']:.3f}), h_sweet = {new['h']:.1f} (RMSE {new['fit_h']['rmse']:.3f}, "
+    f"LOO {new['fit_h']['loo_rmse']:.3f}); checks first {score(new, FIRST_CHECKS)}, later {score(new, later)}")
+for l in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0):
+    mm = fit_model(l)
+    log(f"   lam {l}: g {mm['g']:.2f} RMSE {mm['fit_g']['rmse']:.3f} first {score(mm, FIRST_CHECKS)} later {score(mm, later)}")
+for r in holdout:
+    log(f"holdout {r['id']}: observed {r['observed']}, old {predict(old, r):.2f}, new {predict(new, r):.2f}")
+
+g_val, h_val = new["g"], new["h"]
+H = new["Hm"] * h_val                       # 15 x 5, taste to smell
+E = CP @ (np.eye(len(TASTES)) - LAM * K).T   # 15 x 5, smell to taste per unit g (signed)
+n_ok, n_checks = score(new)
+gains = {"g": {"value": g_val, **new["fit_g"]},
+         "h": {"value": h_val, **new["fit_h"]}, "lam": {"value": LAM}}
 
 with open(os.path.join(OUT, "fit_report.csv"), "w", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["id", "use", "direction", "odor", "target", "observed_rel_change", "predicted_rel_change", "sign_ok", "source", "note"])
-    for r in fit_rows["odor_to_taste"] + fit_rows["taste_to_odor"] + checks:
+    w.writerow(["id", "use", "direction", "odor", "target", "observed_rel_change", "predicted_old", "predicted_new",
+                "sign_ok_old", "sign_ok_new", "check_set", "source", "note"])
+    for r in recs:
         obs = r["observed"] if isinstance(r["observed"], str) else round(r["observed"], 3)
-        w.writerow([r["id"], r["use"], r["direction"], r["odor"], r["target"], obs,
-                    round(r["predicted"], 3), r.get("sign_ok", ""), r["source"], r["note"]])
+        so = sn = cs = ""
+        if r["use"] == "direction":
+            so, sn = sign_ok(old, r), sign_ok(new, r)
+            cs = "tuning" if r["id"] in FIRST_CHECKS else "held out"
+        r["predicted"] = predict(new, r); r["predicted_old"] = predict(old, r)
+        if r["use"] == "direction":
+            r["sign_ok"] = sn; r["sign_ok_old"] = so; r["check_set"] = cs
+        w.writerow([r["id"], r["use"], r["direction"], r["odor"], r["target"], obs, round(r["predicted_old"], 3),
+                    round(r["predicted"], 3), so, sn, cs, r["source"], r["note"]])
+fit_rows = {"odor_to_taste": o2t_fit, "taste_to_odor": t2o_fit}
 
 # ---------------------------------------------------------------- export for the page
 pair_strength = {i: use_counts[i] for i in range(len(kept))}
@@ -376,16 +492,27 @@ model = {
     "PMI": [[round(float(x), 4) for x in r] for r in PMI],
     "g": round(gains["g"]["value"], 5),
     "h": round(gains["h"]["value"], 5),
+    "lam": LAM,
+    "K": K.tolist(),
+    "E": [[round(float(x), 5) for x in r] for r in E],
+    "H": [[round(float(x), 5) for x in r] for r in H],
+    "L": round(L_ODOR, 4),
     "fit": {k: {kk: (round(vv, 4) if isinstance(vv, float) else vv) for kk, vv in v.items()} for k, v in gains.items()},
-    "fit_rows": [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k != "x"}
-                 for r in fit_rows["odor_to_taste"] + fit_rows["taste_to_odor"] + checks],
+    "fit_rows": [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
+                  if k not in ("s0", "t0", "dt", "p", "k")}
+                 for r in fit_rows["odor_to_taste"] + fit_rows["taste_to_odor"] + holdout + checks],
     "foods": [{"id": fd["id"], "label": fd["label"], "recipes": pair_strength[i],
                "s": [round(float(x), 3) for x in S[i]], "t": [round(float(x), 3) for x in T[i]]}
               for i, fd in enumerate(kept)],
     "meta": {"recipes_used": len(recipes), "foods": len(kept), "odor_threshold_cv_r2": round(float(cv_r2), 3),
              "odor_thresholds_measured": int(len(Y)), "links_measured": n_measured, "links_imputed": n_imputed,
              "moderate_odor_level": round(L_ODOR, 3), "c0_ppm": C0_PPM, "direction_checks_ok": n_ok,
-             "direction_checks": len(checks)},
+             "direction_checks": len(checks), "direction_checks_ok_old": score(old)[0],
+             "first_checks": score(new, FIRST_CHECKS), "later_checks": score(new, later),
+             "first_checks_old": score(old, FIRST_CHECKS), "later_checks_old": score(old, later),
+             "old": {"g": round(old["g"], 4), "h": round(old["h"], 3), "g_rmse": round(old["fit_g"]["rmse"], 4),
+                     "g_loo": round(old["fit_g"]["loo_rmse"], 4), "h_rmse": round(old["fit_h"]["rmse"], 4),
+                     "h_loo": round(old["fit_h"]["loo_rmse"], 4)}},
 }
 with open(os.path.join(OUT, "model.json"), "w") as f:
     json.dump(model, f, separators=(",", ":"))

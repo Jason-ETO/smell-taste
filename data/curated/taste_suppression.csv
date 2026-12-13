@@ -1,0 +1,6 @@
+target,sweet,sour,salty,bitter,umami,note
+sweet,0,0.25,0.1,0.25,0.1,"Sour and bitter moderately suppress sweet at moderate intensity; salty and umami weakly (Keast and Breslin 2003, Food Quality and Preference 14:111-124)"
+sour,0.5,0,0.1,0,0,"Sweet strongly suppresses sour; salty weakly; bitter and umami mixed or none (Keast and Breslin 2003)"
+salty,0.25,0,0,0.1,0,"Sweet moderately suppresses salty; sour mixed (enhances at low levels); bitter weakly; umami enhances or none (Keast and Breslin 2003)"
+bitter,0.5,0,0.5,0,0.25,"Sweet and salt strongly suppress bitter; umami moderately; sour mixed (Keast and Breslin 2003; Breslin and Beauchamp 1997, Nature 387:563)"
+umami,0.25,0,0,0.1,0,"Sweet moderately suppresses umami; salt enhances it (counted as none); bitter weakly (Keast and Breslin 2003)"

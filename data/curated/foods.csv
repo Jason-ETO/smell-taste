@@ -1,0 +1,126 @@
+id,label,recipe_names,flavordb_entity,usda_ndb,usda_description,free_glutamate_mg_100g,organic_acid_g_100g
+egg,Egg,egg,Egg,01123,"Egg, whole, raw, fresh",23,
+butter,Butter,butter,Butter,01001,"Butter, salted",,
+onion,Onion,onion,Onion,11282,"Onions, raw",51,
+garlic,Garlic,garlic,Garlic,11215,"Garlic, raw",99,
+milk,Milk,milk,Milk,01077,"Milk, whole, 3.25% milkfat, with added vitamin D",2,
+cream,Cream,cream,Cream,01053,"Cream, fluid, heavy whipping",,
+tomato,Tomato,tomato tomato_juice,Tomato,11529,"Tomatoes, red, ripe, raw, year round average",246,0.4
+olive,Olive,olive olive_oil,Olive,09193,"Olives, ripe, canned (small-extra large)",,0.3
+vanilla,Vanilla,vanilla,Vanilla,02050,Vanilla extract,,
+vinegar,Vinegar,vinegar,Vinegar,02053,"Vinegar, distilled",,5.0
+cinnamon,Cinnamon,cinnamon,Cinnamon,02010,"Spices, cinnamon, ground",,
+parsley,Parsley,parsley,Parsley,11297,"Parsley, fresh",,
+chicken,Chicken,chicken chicken_broth,Chicken,05013,"Chicken, broilers or fryers, meat only, roasted",22,
+lemon,Lemon,lemon lemon_juice,Lemon,09152,"Lemon juice, raw",,5.0
+beef,Beef,beef beef_broth roasted_beef,Beef,23573,"Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled",10,
+cocoa,Cocoa,cocoa,Cocoa,19165,"Cocoa, dry powder, unsweetened",,1.0
+corn,Corn,corn corn_grit,Corn,11167,"Corn, sweet, yellow, raw",106,
+bread,Bread,bread white_bread,Bread,18069,"Bread, white, commercially prepared (includes soft bread crumbs)",,
+scallion,Scallion,scallion,Welsh onion,11291,"Onions, spring or scallions (includes tops and bulb), raw",,
+mustard,Mustard,mustard,Mustard,02046,"Mustard, prepared, yellow",,2.0
+ginger,Ginger,ginger,Ginger,11216,"Ginger root, raw",,
+basil,Basil,basil,Basil,02044,"Basil, fresh",,
+celery,Celery,celery,Celery,11143,"Celery, raw",,
+carrot,Carrot,carrot,Carrot,11124,"Carrots, raw",33,
+potato,Potato,potato,Potato,11674,"Potatoes, baked, flesh and skin, without salt",102,
+rice,Rice,rice,Rice,20045,"Rice, white, long-grain, regular, enriched, cooked",,
+mushroom,Mushroom,mushroom,Mushroom,11260,"Mushrooms, white, raw",42,
+cumin,Cumin,cumin,Cumin,02014,"Spices, cumin seed",,
+oregano,Oregano,oregano marjoram,Marjoram,02027,"Spices, oregano, dried",,
+parmesan,Parmesan,parmesan_cheese romano_cheese,Parmesan Cheese,01033,"Cheese, parmesan, hard",1680,0.4
+lime,Lime,lime lime_juice,Lime,09160,"Lime juice, raw",,5.5
+thyme,Thyme,thyme,Thyme,02049,"Thyme, fresh",,
+cheddar,Cheddar,cheddar_cheese cheese,Cheddar Cheese,01009,"Cheese, cheddar",182,0.4
+cream_cheese,Cream cheese,cream_cheese,Cream Cheese,01017,"Cheese, cream",30,0.3
+walnut,Walnut,walnut,Walnut,12155,"Nuts, walnuts, english",658,
+nutmeg,Nutmeg,nutmeg,Nutmeg,02025,"Spices, nutmeg, ground",,
+honey,Honey,honey,Honey,19296,Honey,,
+apple,Apple,apple,Apple,09003,"Apples, raw, with skin",,0.5
+almond,Almond,almond,Almond,12061,"Nuts, almonds",,
+white_wine,White wine,white_wine wine,White Wine,14106,"Alcoholic beverage, wine, table, white",10,0.7
+pork,Pork,pork pork_sausage,Pork,10023,"Pork, fresh, loin, whole, separable lean and fat, cooked, roasted",9,
+bacon,Bacon,bacon,Pork,10860,"Pork, cured, bacon, cooked, baked",200,
+raisin,Raisin,raisin,Raisin,09298,"Raisins, seedless",,1.0
+rosemary,Rosemary,rosemary,Rosemary,02063,"Rosemary, fresh",,
+fish,White fish,fish cod,Fish,15016,"Fish, cod, Atlantic, cooked, dry heat",9,
+cucumber,Cucumber,cucumber,Cucumber,11205,"Cucumber, with peel, raw",,
+coconut,Coconut,coconut,Coconut,12104,"Nuts, coconut meat, raw",,
+orange,Orange,orange orange_juice,Orange,09200,"Oranges, raw, all commercial varieties",,0.9
+tamarind,Tamarind,tamarind,Tamarind,09322,"Tamarinds, raw",,10.0
+buttermilk,Buttermilk,buttermilk,Buttermilk,01088,"Milk, buttermilk, fluid, cultured, lowfat",,0.8
+pineapple,Pineapple,pineapple,Pineapple,09266,"Pineapple, raw, all varieties",,0.8
+shrimp,Shrimp,shrimp,Shrimp,15151,"Crustaceans, shrimp, mixed species, cooked, moist heat (may have been previously frozen)",43,
+coriander,Coriander seed,coriander,Coriander,02013,"Spices, coriander seed",,
+cilantro,Cilantro,cilantro,Coriander,11165,"Coriander (cilantro) leaves, raw",,
+bay,Bay leaf,bay,Laurel,02004,"Spices, bay leaf",,
+red_wine,Red wine,red_wine,Red Wine,14096,"Alcoholic beverage, wine, table, red",10,0.6
+ham,Ham,ham,Ham,07029,"Ham, sliced, regular (approximately 11% fat)",337,
+mozzarella,Mozzarella,mozzarella_cheese,Mozzarella Cheese,01026,"Cheese, mozzarella, whole milk",200,0.2
+turmeric,Turmeric,turmeric,Turmeric,02043,"Spices, turmeric, ground",,
+shallot,Shallot,shallot,Shallot,11677,"Shallots, raw",,
+lettuce,Lettuce,lettuce,Lettuce,11253,"Lettuce, green leaf, raw",,
+cider,Apple cider,cider,Cider,14084,"Alcoholic beverage, wine, table, all",,0.5
+dill,Dill,dill,Dill,02045,"Dill weed, fresh",,
+cherry,Cherry,cherry,Cherry,09070,"Cherries, sweet, raw",,0.5
+strawberry,Strawberry,strawberry,Strawberry,09316,"Strawberries, raw",,0.8
+yogurt,Yogurt,yogurt,Yogurt,01116,"Yogurt, plain, whole milk, 8 grams protein per 8 ounce",10,1.0
+soybean,Soybean,soybean,Soybean,16409,"Soybeans, mature seeds, cooked, boiled, with salt",66,
+soy_sauce,Soy sauce,soy_sauce,Soybean Sauce,16123,Soy sauce made from soy and wheat (shoyu),782,1.0
+peanut_butter,Peanut butter,peanut_butter,Peanut Butter,16098,"Peanut butter, smooth style, with salt",,
+peanut,Peanut,peanut,Peanut,16390,"Peanuts, all types, dry-roasted, without salt",20,
+banana,Banana,banana,Banana,09040,"Bananas, raw",,0.3
+cabbage,Cabbage,cabbage,Cabbage,11109,"Cabbage, raw",50,
+mint,Mint,mint peppermint,Peppermint,02064,"Peppermint, fresh",,
+cranberry,Cranberry,cranberry,Cranberry,09078,"Cranberries, raw",,2.5
+fennel,Fennel,fennel,Fennel,11957,"Fennel, bulb, raw",,
+sage,Sage,sage,Sage,02038,"Spices, sage, ground",,
+broccoli,Broccoli,broccoli,Broccoli,11090,"Broccoli, raw",30,
+turkey,Turkey,turkey,Turkey,05168,"Turkey, whole, meat only, cooked, roasted",,
+pumpkin,Pumpkin,pumpkin,Pumpkin,11422,"Pumpkin, raw",,
+raspberry,Raspberry,raspberry,Raspberry,09302,"Raspberries, raw",,1.5
+coffee,Coffee,coffee,Coffee,14209,"Beverages, coffee, brewed, prepared with tap water",,0.4
+avocado,Avocado,avocado,Avocado,09037,"Avocados, raw, all commercial varieties",,
+sherry,Sherry,sherry,Sherry,14536,"Alcoholic beverage, wine, dessert, dry",,0.5
+sake,Sake,sake,Sake,43479,"Alcoholic beverage, rice (sake)",10,0.15
+feta,Feta,feta_cheese goat_cheese,Feta Cheese,01019,"Cheese, feta",150,0.5
+apricot,Apricot,apricot,Apricot,09021,"Apricots, raw",,1.2
+rum,Rum,rum,Rum,14050,"Alcoholic beverage, distilled, rum, 80 proof",,
+crab,Crab,crab,Crab,15140,"Crustaceans, crab, blue, cooked, moist heat",72,
+peach,Peach,peach nectarine,Peach,09236,"Peaches, yellow, raw",,0.6
+sweet_potato,Sweet potato,sweet_potato,Sweet Potato,11508,"Sweet potato, cooked, baked in skin, flesh, without salt",,
+shiitake,Shiitake,shiitake,Shiitake,11238,"Mushrooms, shiitake, raw",71,
+radish,Radish,radish,Radish,11429,"Radishes, raw",,
+lamb,Lamb,lamb,Lamb,17002,"Lamb, domestic, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/4"" fat, choice, cooked",,
+pear,Pear,pear,Pear,09252,"Pears, raw",,0.2
+blueberry,Blueberry,blueberry,Blueberry,09050,"Blueberries, raw",,0.5
+salmon,Salmon,salmon,Salmon,15237,"Fish, salmon, Atlantic, farmed, cooked, dry heat",20,
+asparagus,Asparagus,asparagus,Asparagus,11011,"Asparagus, raw",49,
+blue_cheese,Blue cheese,blue_cheese,Blue Cheese,01004,"Cheese, blue",1280,0.5
+mango,Mango,mango,Mango,09176,"Mangos, raw",,0.4
+horseradish,Horseradish,horseradish wasabi,Horseradish,02055,"Horseradish, prepared",,1.5
+cardamom,Cardamom,cardamom,Cardamom,02006,"Spices, cardamom",,
+oyster,Oyster,oyster,Oyster,15167,"Mollusks, oyster, eastern, wild, raw",137,
+grape,Grape,grape grape_juice,Grape,09132,"Grapes, red or green (European type, such as Thompson seedless), raw",184,0.6
+beer,Beer,beer,Beer,14003,"Alcoholic beverage, beer, regular, all",10,0.2
+hazelnut,Hazelnut,hazelnut,Hazelnut,12120,"Nuts, hazelnuts or filberts",,
+plum,Plum,plum,Plum,09279,"Plums, raw",,1.0
+saffron,Saffron,saffron,Saffron,02037,"Spices, saffron",,
+beet,Beet,beet,Beetroot,11080,"Beets, raw",,
+anise,Anise,anise anise_seed star_anise,Anise,02002,"Spices, anise seed",,
+grapefruit,Grapefruit,grapefruit,Grapefruit,09112,"Grapefruit, raw, pink and red, all areas",,1.6
+rhubarb,Rhubarb,rhubarb,Rhubarb,09307,"Rhubarb, raw",,1.2
+kelp,Kelp,kelp seaweed,Kelp,11445,"Seaweed, kelp, raw",2240,
+tea,Tea,tea,Tea,14355,"Beverages, tea, black, brewed, prepared with tap water",220,0.1
+kiwi,Kiwi,kiwi,Kiwifruit,09148,"Kiwifruit, green, raw",10,1.5
+pomegranate,Pomegranate,,Pomegranate,09286,"Pomegranates, raw",,1.0
+molasses,Molasses,cane_molasses,Molasses,19304,Molasses,,
+bell_pepper,Bell pepper,bell_pepper green_bell_pepper,Capsicum,11821,"Peppers, sweet, red, raw",32,
+chili,Chili,cayenne tabasco_pepper pimento,Chili,11819,"Peppers, hot chili, red, raw",,
+black_pepper,Black pepper,black_pepper pepper,Pepper,02030,"Spices, pepper, black",,
+sesame,Sesame,sesame_oil sesame_seed roasted_sesame_seed,Sesame,12023,"Seeds, sesame seeds, whole, dried",,
+pecan,Pecan,pecan,Pecans,12142,"Nuts, pecans",,
+oat,Oat,oat,Oats,08120,"Cereals, oats, regular and quick, not fortified, dry",,
+pea,Pea,pea,Peas,11304,"Peas, green, raw",106,
+date,Date,date,Dates,09421,"Dates, medjool",,0.2
+tuna,Common Tuna,tuna,Tuna,15121,"Fish, tuna, light, canned in water, drained solids",10,

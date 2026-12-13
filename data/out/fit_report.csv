@@ -1,0 +1,26 @@
+id,use,direction,odor,target,observed_rel_change,predicted_rel_change,sign_ok,source,note
+bertelsen_vanilla_2.5,fit,odor_to_taste,food:vanilla,sweet,0.667,0.29,,"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5 (consumer test, 9-point scale)",Sweetness 3.0 -> 5.0 with vanilla aroma in 2.5 percent sucrose; percent change computed by us
+bertelsen_vanilla_5.0,fit,odor_to_taste,food:vanilla,sweet,0.032,0.224,,"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5",Sweetness 6.3 -> 6.5 in 5 percent sucrose
+bertelsen_vanilla_7.5,fit,odor_to_taste,food:vanilla,sweet,0.127,0.196,,"Bertelsen et al. 2020, Foods 9(2), PMID 32112074, Table 5",Sweetness 7.1 -> 8.0 in 7.5 percent sucrose
+wang_pomegranate,fit,odor_to_taste,food:pomegranate,sweet,0.109,0.29,,"Wang et al. 2019, as summarised in Spence 2022, Food Quality and Preference (Factors affecting odour-induced taste enhancement)","Sweet pomegranate aroma in an apple and elderflower drink, +10.9 percent sweetness; drink sugar level not given, 5 percent assumed"
+batenburg_savory,fit,odor_to_taste,food:beef,salty,0.045,0.053,,"Batenburg and van der Velden 2011, Journal of Food Science (2011)",Savory aroma in bouillon compensated at least a 15 percent salt cut; bouillon salt 0.8 percent assumed; beef used as the savory aroma
+green_citral_sucrose,fit,taste_to_odor,molecule:638011,odor,1.0,0.791,,"Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77-86, doi 10.1093/chemse/bjr068, Experiment 1",Sucrose made citral (lemon) odor more than twice as strong on later trials; sucrose level assumed 10 percent
+green_vanillin_sucrose,fit,taste_to_odor,molecule:1183,odor,1.0,0.509,,"Green et al. 2012, Experiment 1",Up to 2.5x on some trials; +100 percent taken as typical
+green_furaneol_sucrose,fit,taste_to_odor,molecule:19309,odor,2.0,0.934,,"Green et al. 2012, Experiment 1",Averaged more than 3x
+green_cherry_drink_low,fit,taste_to_odor,food:cherry,odor,1.75,0.237,,"Green et al. 2012, Experiment 2",Sucrose 0.14 M -> 0.28 M raised cherry flavor by 0.44 log units
+green_cherry_drink_high,fit,taste_to_odor,food:cherry,odor,0.86,0.243,,"Green et al. 2012, Experiment 2",0.28 M -> 0.56 M added 0.27 log units (not significant)
+green_citral_nacl,fit,taste_to_odor,molecule:638011,odor,0.0,0.267,,"Green et al. 2012, Experiment 1",NaCl did not enhance citral; level assumed
+green_citral_citric,fit,taste_to_odor,molecule:638011,odor,0.0,1.029,,"Green et al. 2012, Experiment 1",Citric acid did not enhance citral; level assumed
+green_vanillin_nacl,fit,taste_to_odor,molecule:1183,odor,0.0,0.423,,"Green et al. 2012, Experiment 1",NaCl tended to suppress vanillin
+green_vanillin_citric,fit,taste_to_odor,molecule:1183,odor,0.0,0.78,,"Green et al. 2012, Experiment 1",Citric acid tended to suppress vanillin
+stevenson_caramel_sweet,direction,odor_to_taste,category:caramel,sweet,+,0.185,True,"Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627-635","Caramel odor raised sucrose sweetness (t = 3.70, n = 31)"
+stevenson_caramel_sour,direction,odor_to_taste,category:caramel,sour,-,0.133,False,Stevenson et al. 1999,"Caramel odor lowered citric acid sourness (t = 2.20, n = 28)"
+stevenson_strawberry_sweet,direction,odor_to_taste,food:strawberry,sweet,+,0.142,True,"Stevenson et al. 1999; Frank, Ducheny and Mize 1989, Chemical Senses (1989)",Strawberry odor raised sweetness
+stevenson_maltol_sweet,direction,odor_to_taste,molecule:8369,sweet,-,0.139,False,Stevenson et al. 1999,Maltol lowered sweetness (t = 3.55)
+labbe_vanilla_sweet,direction,odor_to_taste,food:vanilla,sweet,+,0.224,True,"Labbe et al. 2006, Food Quality and Preference, doi 10.1016/j.foodqual.2006.04.006",Vanilla raised sweetness of cocoa and milk drinks
+labbe_cocoa_bitter,direction,odor_to_taste,food:cocoa,bitter,+,0.17,True,Labbe et al. 2006,Cocoa aroma raised bitterness
+nasri_sardine_salty,direction,odor_to_taste,food:fish,salty,+,0.084,True,"Nasri et al. 2011, Food Quality and Preference, doi 10.1016/j.foodqual.2011.05.001",Sardine odor raised saltiness at low and medium salt
+gao_methional_salty,direction,odor_to_taste,molecule:18635,salty,+,0.104,True,"Gao et al. 2022, Foods 11(15):2260",3-(methylthio)propanal raised saltiness of 0.3 percent NaCl
+gao_dmts_salty,direction,odor_to_taste,molecule:19310,salty,+,0.07,True,"Gao et al. 2022, Foods 11(15):2260",Dimethyl trisulfide raised saltiness (one level)
+green_vanillin_sour,direction,odor_to_taste,molecule:1183,sour,+,0.191,True,Green et al. 2012,Vanillin raised citric acid sourness
+green_citral_salty,direction,odor_to_taste,molecule:638011,salty,-,0.039,False,Green et al. 2012,Citral tended to lower saltiness (P = 0.052)

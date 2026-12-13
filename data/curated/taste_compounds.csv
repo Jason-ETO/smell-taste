@@ -1,0 +1,12 @@
+taste,compound,source_column,unit_in_food,threshold_pct_w_v,potency_relative,threshold_source
+sweet,sucrose,USDA nutrient 210,g/100g,0.34,1.0,Classic sucrose detection threshold about 10 mM (0.34 percent); relative sweetness from standard food chemistry tables
+sweet,fructose,USDA nutrient 212,g/100g,0.34,1.2,Relative sweetness 1.2 x sucrose (food chemistry tables)
+sweet,glucose,USDA nutrient 211,g/100g,0.34,0.65,Relative sweetness 0.65 x sucrose (food chemistry tables)
+sweet,maltose,USDA nutrient 214,g/100g,0.34,0.4,Relative sweetness 0.4 x sucrose (food chemistry tables)
+sweet,lactose,USDA nutrient 213,g/100g,0.34,0.3,Relative sweetness 0.3 x sucrose (food chemistry tables)
+salty,sodium chloride,USDA nutrient 307 (Na x 2.54),g NaCl/100g,0.02,1.0,Low et al. 2017 PLoS One 12:e0188784 (mean detection threshold 0.02 percent w/v)
+sour,organic acids (citric equivalent),curated foods.csv,g/100g,0.015,1.0,Low et al. 2017 PLoS One 12:e0188784 (citric acid 0.015 percent w/v)
+umami,free glutamate,curated foods.csv (else 0.5 percent of USDA nutrient 515),g/100g,0.012,1.0,Low et al. 2017 PLoS One 12:e0188784 (MSG 0.012 percent w/v)
+bitter,caffeine,USDA nutrient 262,g/100g,0.007,1.0,Low et al. 2017 PLoS One 12:e0188784 (caffeine 0.007 percent w/v)
+bitter,theobromine,USDA nutrient 263,g/100g,0.021,1.0,Assumed 3x caffeine threshold (theobromine is less bitter); no direct source
+bitter,BitterDB-listed molecules in FlavorDB,FlavorDB bitter flag,presence,,1.0,"Presence only: each BitterDB molecule listed for the food adds up to 0.25 threshold units, scaled by how specific it is to that food (no thresholds available)"

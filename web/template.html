@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smell and taste mixer</title>
+<meta name="claude:search" content="An interactive explainer of how smell and taste change each other. Pick two foods and watch their five basic tastes and fifteen smell families shift as each sense pushes on the other, with bars split by which food caused the shift. It also shows the recipe-based pairing matrix, the fitted strengths with the studies behind them, and the main caveats. Like a flavour pairing chart combined with a small sensory model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf7,#1a1116);--ink:light-dark(#1c1a17,#f6efe6);--mut:light-dark(#5b544c,#c8bcb0);
+--sun:light-dark(#f5b800,#3a2130);--sunink:light-dark(#1c1a17,#f6efe6);
+--a:light-dark(#4a2338,#f5b800);--b:light-dark(#d7263d,#ff6b7d);--base:light-dark(#1c1a1733,#f6efe63d);
+--card:light-dark(#ffffffcc,#ffffff10);--line:light-dark(#1c1a1722,#f6efe622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:22ch}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;max-width:28ch}
+h3{font-size:19px;font-weight:800;margin-top:1.2em}
+p{max-width:68ch;margin:.4em 0 .8em}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--sun);color:var(--sunink)}
+.lede{font-size:19px;max-width:60ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;margin:20px 0 12px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+select,input[type=range]{width:100%;min-height:44px;font:inherit;font-size:16px}
+select{border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
+input[type=range]{accent-color:var(--b)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.val{font-variant-numeric:tabular-nums;font-weight:600}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.pre button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+.pre button:hover{background:var(--card)}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+@media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:14px;padding:16px 18px}
+.panel h3{margin:0 0 2px}
+.unit{font-size:14px;color:inherit;opacity:.8;margin:0 0 10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.2em;gap:8px;align-items:center;padding:3px 0;font-size:15px}
+.row .nm{line-height:1.15}
+.trk{height:16px;display:flex;border-radius:3px;overflow:hidden;background:var(--line)}
+.trk i{display:block;height:100%}
+.sb{background:var(--base)}.sa{background:var(--a)}.sbb{background:var(--b)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:12px 0 0}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.read{font-size:18px;margin:16px 0 0;max-width:80ch}
+.read b{font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:18px 0 8px}
+.steps div{border-top:3px solid var(--ink);padding-top:10px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:15px;overflow-wrap:anywhere}
+.eq{font-family:ui-monospace,Menlo,monospace;font-size:16px;background:var(--line);padding:10px 14px;border-radius:8px;display:inline-block;margin:6px 0}
+.scroll{overflow-x:auto}
+.hm{border-collapse:collapse;font-size:14px;margin-top:10px}
+.hm th{font-weight:600;padding:4px 8px;text-align:left}
+.hm thead th{text-align:center}
+.hm td{width:64px;height:30px;text-align:center;font-variant-numeric:tabular-nums;border:2px solid var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:16px 0}
+.fig b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,sans-serif}
+.fig span{display:block;font-size:15px;margin-top:6px;max-width:34ch}
+.fig.hl b{background:var(--sun);color:var(--sunink);display:inline-block;padding:2px 10px;border-radius:6px}
+table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+table.t th,table.t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{font-weight:600}
+ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
+.small{font-size:14px;color:var(--mut)}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+.row{grid-template-columns:7.5em minmax(0,1fr) 5.6em;font-size:14px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero"><div class="in">
+<h1>Smell and taste lift each other along the pairings cooks already use</h1>
+<p class="lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
+<div class="ctl">
+<div><label for="fa">Food A</label><select id="fa"></select></div>
+<div><label for="fb">Food B</label><select id="fb"></select></div>
+<div><label for="mix">Share of food A: <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
+<div><label for="str">Effect strength: <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
+</div>
+<div class="pre" id="pre"></div>
+<div class="panels">
+<div class="panel"><h3>Taste</h3><p class="unit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
+<div class="panel"><h3>Smell</h3><p class="unit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
+</div>
+<div class="key"><span style="--c:var(--base)">Mix before any interaction</span><span style="--c:var(--a)" id="ka">Shift caused by food A</span><span style="--c:var(--b)" id="kb">Shift caused by food B</span></div>
+<p class="read" id="read"></p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Each sense nudges the other along familiar pairings</h2>
+<div class="steps">
+<div><h3>1. Describe each food</h3><p>Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
+<div><h3>2. Learn which pairs belong</h3><p>Across 56,192 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
+<div><h3>3. Let each sense push</h3><p>A smell lifts the tastes it usually comes with, and a taste lifts the smells it usually comes with. Both pushes are linear and only ever add. The two strengths g and h are fitted to published sensory studies.</p></div>
+</div>
+<p><span class="eq">taste' = taste + g · Cᵀ smell</span><br><span class="eq">smell' = smell + h · C taste</span></p>
+<h3>The pairing matrix C</h3>
+<p class="small">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
+<div class="scroll"><table class="hm" id="hm"></table></div>
+</div></section>
+
+<section class="band" style="background:var(--line)"><div class="in">
+<h2>The fitted strengths rest on a handful of studies</h2>
+<div class="figs">
+<div class="fig hl"><b id="gv"></b><span>g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change.</span></div>
+<div class="fig hl"><b id="hv"></b><span>h, taste to smell. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span>. Large because sugar can double rated aroma.</span></div>
+<div class="fig"><b id="dv"></b><span>Direction checks right. All misses are suppressions, which this model cannot produce.</span></div>
+</div>
+<h3>Measured effects used in the fit</h3>
+<div class="scroll"><table class="t stack" id="ft"></table></div>
+<h3>Direction checks, not fitted</h3>
+<div class="scroll"><table class="t stack" id="dt"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Read the numbers as a sketch, not a prediction</h2>
+<ul>
+<li>Few measured effects back the gains, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts and summaries, and we converted some rating changes to percentages ourselves.</li>
+<li>About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
+<li>FlavorDB says a molecule is present in a food, not how much. A single nominal concentration stands in for all of them.</li>
+<li>Free glutamate and organic acid amounts are approximate typical values we curated, not measurements of a specific sample. Bitterness from compound lists uses an assumed weight.</li>
+<li>The model is linear with no ceiling, so smell shifts can grow larger than any real food. Rating scale changes are treated as if they were in the model's units.</li>
+<li>Recipes only ever add pairing strength, so the model cannot show suppression, such as a caramel smell making a drink taste less sour.</li>
+<li>Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
+<li>Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere, so the model lifts sourness for most fruity, dairy and woody foods.</li>
+<li>About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
+</ul>
+<h3>Sources</h3>
+<ul class="small">
+<li>Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
+<li>Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
+<li>Odor thresholds: Abraham et al. 2012, via the Pyrfume data archive.</li>
+<li>Taste compound levels: USDA National Nutrient Database, SR28.</li>
+<li>Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
+<li>Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
+</ul>
+</div></section>
+<footer class="band small"><div class="in">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
+
+<script id="model" type="application/json">__MODEL__</script>
+<script>
+{
+const M=JSON.parse(document.getElementById('model').textContent);
+const T=M.tastes,S=M.smells,SL=M.smell_labels,C=M.C,F=M.foods;
+const TL=['Sweet','Sour','Salty','Bitter','Umami'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(F.map(f=>[f.id,f]));
+const sorted=[...F].sort((a,b)=>a.label.localeCompare(b.label));
+const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.label)+'</option>').join('');
+$('fa').innerHTML=opts;$('fb').innerHTML=opts;
+const PRE=[['soy_sauce','garlic'],['vanilla','milk'],['strawberry','yogurt'],['lemon','honey'],['soy_sauce','garlic'],['coffee','cocoa'],['tomato','basil'],['beef','mushroom']].filter((p,i,a)=>a.findIndex(q=>q+''===p+'')===i);
+const presets=PRE.filter(p=>byId[p[0]]&&byId[p[1]]);
+$('pre').innerHTML=presets.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(byId[p[0]].label)+' and '+esc(byId[p[1]].label.toLowerCase())+'</button>').join('');
+const fmt=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
+const ct=s=>T.map((_,k)=>S.reduce((a,_,j)=>a+C[j][k]*s[j],0));
+const cs=t=>S.map((_,j)=>T.reduce((a,_,k)=>a+C[j][k]*t[k],0));
+const sc=(v,w)=>v.map(x=>x*w);
+function rows(names,base,da,db){
+  const tot=base.map((b,i)=>b+da[i]+db[i]);
+  const mx=Math.max(1,...tot);
+  return names.map((n,i)=>{
+    const p=x=>(100*x/mx).toFixed(2)+'%';
+    return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+esc(n)+' '+fmt(base[i])+' to '+fmt(tot[i])+'"><i class="sb" style="width:'+p(base[i])+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
+  }).join('');
+}
+function draw(){
+  const A=byId[$('fa').value],B=byId[$('fb').value];
+  const w=$('mix').value/100,k=$('str').value/100,g=M.g*k,h=M.h*k;
+  $('mixv').textContent=Math.round(w*100)+' percent';
+  $('strv').textContent=k===1?'fitted':(k.toFixed(1)+' times fitted');
+  $('ka').textContent='Shift caused by '+A.label.toLowerCase();
+  $('kb').textContent='Shift caused by '+B.label.toLowerCase();
+  const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
+  const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
+  const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
+  $('tp').innerHTML=rows(TL,t0,dtA,dtB);
+  $('sp').innerHTML=rows(SL,s0,dsA,dsB);
+  // readout: biggest relative taste change and biggest smell change, with drivers
+  let bk=0,br=-1;T.forEach((_,i)=>{const r=dtA[i]+dtB[i];if(r>br){br=r;bk=i}});
+  const dk=dtA[bk]+dtB[bk];
+  const drv=S.map((_,j)=>[j,C[j][bk]*s0[j]]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2).map(x=>S[x[0]]);
+  const who=dtA[bk]>=dtB[bk]?A.label:B.label;
+  let sj=0,sm=-1;S.forEach((_,j)=>{const d=dsA[j]+dsB[j];if(d>sm){sm=d;sj=j}});
+  const swho=dsA[sj]>=dsB[sj]?A.label:B.label;
+  const tdr=T.map((_,i)=>[i,C[sj][i]*t0[i]]).sort((a,b)=>b[1]-a[1])[0][0];
+  let html;
+  if(k===0){html='With effect strength at zero, the mix is just the weighted average of the two foods.'}
+  else if(dk<0.05&&sm<0.05){html='These two foods share little in recipes, so neither sense moves much.'}
+  else{html='<b>'+esc(TL[bk])+'</b> rises most, from '+fmt(t0[bk])+' to '+fmt(t0[bk]+dk)+(drv.length?', mostly from the '+esc(drv.join(' and '))+(drv.length>1?' smells':' smell')+', led by '+esc(who.toLowerCase())+'.':'.')+' The biggest smell shift is <b>'+esc(SL[sj].toLowerCase())+'</b>, pushed up by the '+esc(TL[tdr].toLowerCase())+' taste, led by '+esc(swho.toLowerCase())+'.'}
+  $('read').innerHTML=html;
+  try{localStorage.setItem('st-mix',JSON.stringify([A.id,B.id,$('mix').value,$('str').value]))}catch(e){}
+}
+// heatmap
+{
+  const mx=Math.max(...C.flat());
+  $('hm').innerHTML='<thead><tr><th></th>'+TL.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
+    SL.map((n,j)=>'<tr><th>'+esc(n)+'</th>'+T.map((_,k)=>{const v=C[j][k],a=v/mx;return '<td style="background:color-mix(in srgb,var(--b) '+Math.round(a*100)+'%,transparent);color:'+(a>0.55?'#fff':'inherit')+'">'+(v>0?v.toFixed(2):'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+}
+// fit tables
+{
+  const fr=M.fit_rows;
+  const odor=o=>{const [k,r]=o.split(':');if(k==='food')return (byId[r]?byId[r].label:r)+' aroma';if(k==='category')return r+' aroma';return({'638011':'Citral','1183':'Vanillin','19309':'Furaneol','8369':'Maltol','18635':'Methional','19310':'Dimethyl trisulfide'}[r]||('molecule '+r))};
+  const tgt=r=>r.direction==='odor_to_taste'?r.target:'aroma intensity';
+  const pct=x=>(x*100).toFixed(0)+'%';
+  const fit=fr.filter(r=>r.use==='fit');
+  $('ft').innerHTML='<thead><tr><th>Study</th><th>Stimulus</th><th>Measured change</th><th>Model</th></tr></thead><tbody>'+fit.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(r.note)+'</td><td class="num">'+esc(odor(r.odor))+', '+esc(tgt(r))+' +'+pct(+r.observed)+'</td><td class="num">+'+pct(r.predicted)+'</td></tr>').join('')+'</tbody>';
+  const dir=fr.filter(r=>r.use==='direction');
+  $('dt').innerHTML='<thead><tr><th>Study</th><th>Effect reported</th><th>Model</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+esc(odor(r.odor))+' made it taste '+(r.observed==='+'?'more ':'less ')+esc(r.target)+'</td><td class="ok">'+(r.sign_ok?'Right':'Wrong, the model only adds')+'</td></tr>').join('')+'</tbody>';
+  $('gv').textContent=M.g.toFixed(2);$('gn').textContent=M.fit.g.n;$('ge').textContent=M.fit.g.rmse.toFixed(2);
+  $('hv').textContent=M.h.toFixed(0);$('hn').textContent=M.fit.h.n;$('he').textContent=M.fit.h.rmse.toFixed(2);
+  $('dv').textContent=M.meta.direction_checks_ok+' of '+M.meta.direction_checks;
+  $('cv').textContent=M.meta.odor_threshold_cv_r2.toFixed(2);
+  $('nf').textContent=M.meta.foods;
+}
+let st=null;try{st=JSON.parse(localStorage.getItem('st-mix'))}catch(e){}
+if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix').value=st[2];$('str').value=st[3]}
+else{$('fa').value='soy_sauce';$('fb').value='garlic'}
+['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+draw();
+}
+</script>
+</body>
+</html>

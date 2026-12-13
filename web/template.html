@@ -109,9 +109,9 @@ footer{border-top:1px solid var(--line)}
 <div class="steps">
 <div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
 <div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,209 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
-<div><h3 data-i18n="how.step3.title">3. Let each sense push</h3><p data-i18n="how.step3.text">A smell acts like a little of the tastes it usually comes with, and that borrowed taste lifts its own taste and holds back others, the way sugar softens sourness and bitterness in a real mix. Only citrus smells borrow sourness. A taste lifts aroma only where studies found it: sugar lifts the smells it pairs with, salt and MSG lift savory smells, sour and bitter lift none. The strengths g and h are fitted to published sensory studies.</p></div>
+<div><h3 data-i18n="how.step3.title">3. Let each sense push</h3><p data-i18n="how.step3.text">A smell acts like a little of the tastes it usually comes with, and that borrowed taste lifts its own taste and holds back others, the way sugar softens sourness and bitterness in a real mix. Only citrus smells borrow sourness. A taste lifts aroma only where studies found it: sugar lifts every smell it pairs with in recipes by the same amount, salt and MSG lift meaty and sulfurous smells, sour and bitter lift none. The strengths g and h are fitted to published sensory studies.</p></div>
 </div>
-<p><span class="eq" data-i18n="how.eqTaste">taste' = taste + g · (I - K) Cᵀ smell</span><br><span class="eq" data-i18n="how.eqSmell">smell' = smell + H taste,  H = h · C, only where evidence allows</span></p>
+<p><span class="eq" data-i18n="how.eqTaste">taste' = taste + g · (I - K) Cᵀ smell</span><br><span class="eq" data-i18n="how.eqSmell">smell' = smell + H taste,  H = h · [C > 0], only where evidence allows</span></p>
 <p class="small" data-i18n="how.suppress">K says how strongly one taste holds back another in a mix, from the review by Keast and Breslin (2003). Sweetness strongly holds back sourness and bitterness, and salt strongly holds back bitterness.</p>
 <h3 data-i18n="how.matrix">The pairing matrix C</h3>
 <p class="small" data-i18n="how.matrixNote">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
@@ -122,7 +122,7 @@ footer{border-top:1px solid var(--line)}
 <h2 data-i18n="fit.title">The fitted strengths rest on about 20 measured effects</h2>
 <div class="figs">
 <div class="fig hl"><b id="gv"></b><span data-i18n-html="fit.g">g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change (<span id="gl"></span> when each effect is left out and predicted).</span></div>
-<div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell, for sugar. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span> (<span id="hl"></span> left out). Salt and MSG use the same strength on savory smells only.</span></div>
+<div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell, for sugar. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span> (<span id="hl"></span> left out). Salt and MSG use the same strength on meaty and sulfurous smells only.</span></div>
 <div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right, none of them used in the fit. Most misses involve a smell that lowers sweetness although recipes pair it with sweet foods.</span></div>
 </div>
 <p class="small" data-i18n-html="fit.before">The first version, with no suppression and a symmetric taste to smell term, had error <span id="og"></span> for g, <span id="oh"></span> for h, and got <span id="od"></span> direction checks right.</p>
@@ -143,7 +143,7 @@ footer{border-top:1px solid var(--line)}
 <li data-i18n="caveats.6">Suppression comes only from borrowed tastes holding back other tastes, with strengths read from a review rather than measured. Real foods are not masked within a sense, so the sugar in a food does not soften its own sourness here.</li>
 <li data-i18n="caveats.7">Smell families are coarse. Coffee's roasty sulfur compounds land in the same family as onion and cabbage, so the model links coffee to umami.</li>
 <li data-i18n="caveats.8">Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere. We let only citrus smells borrow sourness, which is a judgement, not a fitted result.</li>
-<li data-i18n="caveats.10">Salt and MSG are assumed to lift savory aroma as strongly as sugar lifts fruity aroma. The studies show the direction, not the size.</li>
+<li data-i18n="caveats.10">Salt and MSG are assumed to lift meaty and sulfurous aroma as strongly as sugar lifts the smells it pairs with. The studies show the direction, not the size. Sugar lifts each paired smell by the same amount, because Green and colleagues found that pairing decides whether sugar lifts a smell, not how much.</li>
 <li data-i18n="caveats.9">About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
 </ul>
 <h3 data-i18n="sources.title">Sources</h3>
@@ -281,7 +281,7 @@ function renderFit(){
   const dir=fr.filter(r=>r.use==='direction');
   $('dt').innerHTML='<thead><tr><th>'+esc(t('ft.study'))+'</th><th>'+esc(t('dt.effect'))+'</th><th>'+esc(t('ft.model'))+'</th><th>'+esc(t('dt.old'))+'</th></tr></thead><tbody>'+dir.map(r=>'<tr><td>'+esc(r.source.split(',')[0])+'</td><td>'+(r.direction==='taste_to_odor'?tf('dt.moreOdor',{odor:esc(odor(r.odor)),taste:esc(tOr('taste.'+r.taste,r.taste))}):tf(r.observed==='+'?'dt.more':'dt.less',{odor:esc(odor(r.odor)),taste:esc(taste(r.target))}))+'</td><td class="ok">'+esc(t(r.sign_ok?'dt.right':'dt.wrong'))+'</td><td>'+esc(t(r.sign_ok_old?'dt.right':'dt.wrong'))+'</td></tr>').join('')+'</tbody>';
   $('gv').textContent=M.g.toFixed(2);$('gn').textContent=M.fit.g.n;$('ge').textContent=M.fit.g.rmse.toFixed(2);
-  $('hv').textContent=M.h.toFixed(0);$('hn').textContent=M.fit.h.n;$('he').textContent=M.fit.h.rmse.toFixed(2);
+  $('hv').textContent=M.h<10?M.h.toFixed(2):M.h.toFixed(0);$('hn').textContent=M.fit.h.n;$('he').textContent=M.fit.h.rmse.toFixed(2);
   $('gl').textContent=M.fit.g.loo_rmse.toFixed(2);$('hl').textContent=M.fit.h.loo_rmse.toFixed(2);
   const O=M.meta.old;$('og').textContent=O.g_rmse.toFixed(2);$('oh').textContent=O.h_rmse.toFixed(2);
   $('od').textContent=tf('fit.dirCount',{ok:M.meta.direction_checks_ok_old,n:M.meta.direction_checks});

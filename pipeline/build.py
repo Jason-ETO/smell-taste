@@ -432,7 +432,10 @@ def fit_model(lam, version="new"):
         Hm = C.copy()
     else:
         Xg = [[o2t_terms(r, lam)[0]] for r in o2t_fit]
-        Hm = C * GATE * H_REL
+        # Green et al. 2012: congruence is necessary but not sufficient, and its strength
+        # did not predict the size of the lift. So a taste lifts every smell it is paired
+        # with (positive PMI) by the same amount, not in proportion to PMI.
+        Hm = (C > 0) * GATE * H_REL
     yg = [r["observed"] for r in o2t_fit]
     bg = lsq(Xg, yg)
     Xh = [[t2o_term(r, Hm)] for r in t2o_fit]

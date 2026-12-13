@@ -358,7 +358,10 @@ TTHR = {"sweet": THR["sucrose"][0], "salty": THR["sodium chloride"][0],
 
 
 def taste_stimulus(taste, pct):
-    v = np.zeros(len(TASTES)); v[TASTES.index(taste)] = compress(pct / TTHR[taste])
+    """One taste, or several joined by '+' (e.g. 'sweet+sour' with levels '4+0.8')."""
+    v = np.zeros(len(TASTES))
+    for t, x in zip(str(taste).split("+"), str(pct).split("+")):
+        v[TASTES.index(t)] = compress(float(x) / TTHR[t])
     return v
 
 
@@ -366,7 +369,7 @@ effects = read_csv(os.path.join(CUR, "effect_sizes.csv"))
 recs = []
 for e in effects:
     s0 = odor_stimulus(e["odor_kind"], e["odor_ref"])
-    t0 = taste_stimulus(e["taste"], float(e["taste_pct"]))
+    t0 = taste_stimulus(e["taste"], e["taste_pct"])
     obs = e["observed"]
     rec = {"id": e["id"], "use": e["use"], "direction": e["direction"], "source": e["source"], "note": e["note"],
            "odor": f"{e['odor_kind']}:{e['odor_ref']}", "target": e["target"], "taste": e["taste"], "s0": s0, "t0": t0}
@@ -377,7 +380,7 @@ for e in effects:
             lo = compress(pct * (1 - frac) / TTHR[e["taste"]])
             obs = float((t0[k] - lo) / lo)
     else:
-        rec["dt"] = (taste_stimulus(e["taste"], float(e["taste_pct_to"])) - t0) if e["taste_pct_to"] else t0
+        rec["dt"] = (taste_stimulus(e["taste"], e["taste_pct_to"]) - t0) if e["taste_pct_to"] else t0
         rec["p"] = s0 / L_ODOR               # unit vector: the odor's own quality
     rec["observed"] = obs if obs in ("+", "-") else float(obs)
     recs.append(rec)

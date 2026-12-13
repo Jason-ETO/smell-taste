@@ -2,5 +2,5 @@ taste,lifts,gain,evidence
 sweet,all,fitted,"Sucrose raised citral, vanillin and furaneol aroma and cherry flavour (Green et al. 2012, Chemical Senses 37:77)"
 salty,meaty,same as sweet (assumed),"NaCl raised chicken and soy sauce aroma (Linscott 2015, Oregon State University MS thesis; Linscott and Lim 2016, Food Quality and Preference 48:1), but not citral or vanillin (Green et al. 2012). Roasted and sulfurous are left out: Linscott used broth aromas, FlavorDB tags vanillin as roasted, and MSG did not lift onion aroma (Wise and Ledyard 2022)"
 umami,meaty,same as sweet (assumed),"MSG raised chicken and soy sauce aroma (Linscott 2015; Linscott and Lim 2016) but not onion aroma (Wise and Ledyard 2022, Chemosensory Perception 15:70), so sulfurous is left out"
-sour,none,0,"Citric acid did not raise citral or vanillin (Green et al. 2012) or citral and coffee aroma (Lim et al. 2014, Food Quality and Preference 34:5)"
+sour,none,0,"Citric acid did not raise citral or vanillin (Green et al. 2012) or citral and coffee aroma (Lim et al. 2014, Food Quality and Preference 34:5). Against this, 0.3 percent acid raised strawberry flavour (Pfeiffer et al. 2006), kept as a direction check the model misses"
 bitter,none,0,"Caffeine raised savory aroma much less than NaCl or MSG (Linscott 2015); no other evidence found"

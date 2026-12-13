@@ -293,7 +293,17 @@
   "food.papaya": "Papaya",
   "food.guava": "Guava",
   "food.passion_fruit": "Passion fruit",
-  "food.quince": "Quince"
+  "food.quince": "Quince",
+  "molecule.26334": "2-Ethyl-3,5-dimethylpyrazine",
+  "molecule.31252": "2,5-Dimethylpyrazine",
+  "molecule.10448": "3-(Methylthio)propanol",
+  "molecule.7938": "2,6-Dimethylpyrazine",
+  "molecule.637564": "(E,E)-2,4-Hexadienal",
+  "molecule.7749": "Ethyl propionate",
+  "molecule.8857": "Ethyl acetate",
+  "molecule.454": "Octanal",
+  "molecule.5283324": "(E)-2-Octenal",
+  "molecule.1549778": "Geranyl acetone"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
@@ -588,6 +598,16 @@
   "food.papaya": "木瓜",
   "food.guava": "番石榴",
   "food.passion_fruit": "百香果",
-  "food.quince": "榅桲"
+  "food.quince": "榅桲",
+  "molecule.26334": "2-乙基-3,5-二甲基吡嗪",
+  "molecule.31252": "2,5-二甲基吡嗪",
+  "molecule.10448": "3-甲硫基丙醇",
+  "molecule.7938": "2,6-二甲基吡嗪",
+  "molecule.637564": "(E,E)-2,4-己二烯醛",
+  "molecule.7749": "丙酸乙酯",
+  "molecule.8857": "乙酸乙酯",
+  "molecule.454": "辛醛",
+  "molecule.5283324": "(E)-2-辛烯醛",
+  "molecule.1549778": "香叶基丙酮"
  }
 }

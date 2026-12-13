@@ -72,6 +72,7 @@ table.t td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ok{font-weight:600}
 ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .small{font-size:14px;color:var(--mut)}
+.fold{margin:14px 0}.fold>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"+ ";display:inline-block;width:1.1em}.fold[open]>summary::before{content:"- "}.fold.mini>summary{font-size:15px;font-weight:700;padding:4px 0}.fold.mini{margin:6px 0 0}
 footer{border-top:1px solid var(--line)}
 .lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .lang:hover{background:var(--card)}
@@ -106,6 +107,7 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band"><div class="in">
 <h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
+<details class="fold"><summary data-i18n="fold.how">Show how the model works</summary>
 <div class="steps">
 <div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
 <div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,209 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
@@ -116,6 +118,7 @@ footer{border-top:1px solid var(--line)}
 <h3 data-i18n="how.matrix">The pairing matrix C</h3>
 <p class="small" data-i18n="how.matrixNote">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
 <div class="scroll"><table class="hm" id="hm"></table></div>
+</details>
 </div></section>
 
 <section class="band" style="background:var(--line)"><div class="in">
@@ -123,18 +126,21 @@ footer{border-top:1px solid var(--line)}
 <div class="figs">
 <div class="fig hl"><b id="gv"></b><span data-i18n-html="fit.g">g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change (<span id="gl"></span> when each effect is left out and predicted).</span></div>
 <div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell, for sugar. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span> (<span id="hl"></span> left out). Salt and MSG use the same strength on meaty smells only, and acid on fruity smells only.</span></div>
-<div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right, none of them used in the fit. Most misses involve a smell that lowers sweetness although recipes pair it with sweet foods. Chocolate's smell raises its sourness, but the sweetness it borrows holds sourness back. Herb extracts raise saltiness in one study, but recipes do not pair herbal smells with salt. Sugar lowers green and sharp citrus notes in fruit drinks, but in the model a taste can only lift a smell. Acid lowers a banana-like note in kiwifruit and lifts its lemon note, but the model lets acid lift only fruity smells. Miracle fruit makes lemon and vinegar sweeter and less sour and their flavour falls, but in the model sugar lifts citrus smells. Odorants from dry-cured ham, sotolon and a soy sauce alcohol raise saltiness, but the sweetness they borrow holds saltiness back.</span></div>
+<div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right, none of them used in the fit.</span><details class="fold mini"><summary data-i18n="fold.dirMiss">Why some checks miss</summary><span data-i18n="fit.dirMiss">Most misses involve a smell that lowers sweetness although recipes pair it with sweet foods. Chocolate's smell raises its sourness, but the sweetness it borrows holds sourness back. Herb extracts raise saltiness in one study, but recipes do not pair herbal smells with salt. Sugar lowers green and sharp citrus notes in fruit drinks, but in the model a taste can only lift a smell. Acid lowers a banana-like note in kiwifruit and lifts its lemon note, but the model lets acid lift only fruity smells. Miracle fruit makes lemon and vinegar sweeter and less sour and their flavour falls, but in the model sugar lifts citrus smells. Odorants from dry-cured ham, sotolon and a soy sauce alcohol raise saltiness, but the sweetness they borrow holds saltiness back.</span></details></div>
 </div>
 <p class="small" id="cleanp"></p>
+<details class="fold"><summary data-i18n="fold.fit">Show the studies and every check</summary>
 <p class="small" data-i18n-html="fit.before">The first version, with no suppression and a symmetric taste to smell term, had error <span id="og"></span> for g, <span id="oh"></span> for h, and got <span id="od"></span> direction checks right.</p>
 <h3 data-i18n="fit.measuredTitle">Measured effects used in the fit, and those held out to test it</h3>
 <div class="scroll"><table class="t stack" id="ft"></table></div>
 <h3 data-i18n="fit.dirTitle">Direction checks, not fitted</h3>
 <div class="scroll"><table class="t stack" id="dt"></table></div>
+</details>
 </div></section>
 
 <section class="band"><div class="in">
 <h2 data-i18n="caveats.title">Read the numbers as a sketch, not a prediction</h2>
+<details class="fold"><summary data-i18n="fold.caveats">Show the caveats</summary>
 <ul>
 <li data-i18n="caveats.1">Measured effect sizes are still few, 18 fitted and 40 held out, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts, theses and summaries, and we converted some rating changes to percentages ourselves. Some studies did not name their odor, so we picked the closest smell family.</li>
 <li data-i18n-html="caveats.2">About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
@@ -147,7 +153,8 @@ footer{border-top:1px solid var(--line)}
 <li data-i18n="caveats.10">Salt and MSG are assumed to lift meaty aroma as strongly as sugar lifts the smells it pairs with, and acid to lift fruity aroma half as strongly. The studies show the direction, not the size. Sugar lifts each paired smell by the same amount, because Green and colleagues found that pairing decides whether sugar lifts a smell, not how much.</li>
 <li data-i18n="caveats.9">About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
 </ul>
-<h3 data-i18n="sources.title">Sources</h3>
+</details>
+<details class="fold"><summary data-i18n="sources.title">Sources</summary>
 <ul class="small">
 <li data-i18n="sources.1">Aroma molecules: FlavorDB, Garg et al. 2018, Nucleic Acids Research 46:D1210 (CC BY-NC-SA 3.0).</li>
 <li data-i18n="sources.2">Recipes: Ahn et al. 2011, Flavor network and the principles of food pairing, Scientific Reports 1:196.</li>
@@ -156,6 +163,7 @@ footer{border-top:1px solid var(--line)}
 <li data-i18n="sources.5">Taste thresholds: Low et al. 2017, PLoS One 12:e0188784.</li>
 <li data-i18n="sources.6">Effect studies: Bertelsen et al. 2020, Foods 9(2); Wang et al. 2019 as summarised in Spence 2022, Food Quality and Preference; Batenburg and van der Velden 2011, Journal of Food Science; Green, Nachtigal, Hammond and Lim 2012, Chemical Senses 37:77; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627; Labbe et al. 2006, Food Quality and Preference; Nasri et al. 2011, Food Quality and Preference; Gao et al. 2022, Foods 11(15):2260.</li>
 </ul>
+</details>
 </div></section>
 <footer class="band small"><div class="in" data-i18n-html="footer">Built from <span id="nf"></span> foods. An explainer of the idea, not a research grade predictor.</div></footer>
 

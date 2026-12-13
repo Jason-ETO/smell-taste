@@ -94,7 +94,7 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 | h, taste to smell (9 effects) | 51.2, RMSE 0.78, LOO 0.87 | 1.44, RMSE 0.59, LOO 0.71, R2 0.37 |
 | Direction checks, none fitted | 55 of 73 | 55 of 73 |
 | Of those, clean checks: added after the first version and used for no model choice | 43 of 56 | 42 of 56 |
-| Of those, measured decreases | 0 of 14 | 5 of 14 |
+| Of those, measured decreases | 2 of 17 | 5 of 17 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
 | Held out: onion aroma and vanillin on all five tastes, 2 rises and 8 nulls (Wise and Ledyard 2022) | error 0.21 | error 0.18 |

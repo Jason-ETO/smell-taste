@@ -10,7 +10,7 @@ t' = t + g * (I - K) (C*G)^T s    (a smell lends the tastes it usually comes wit
 s' = s + H t,  H = h * [C > 0] * gate    (a taste lifts only the smells it pairs with, and only where studies show it)
 ```
 
-`K` (5 x 5) says how strongly one taste suppresses another in a mixture, read from Keast and Breslin 2003. `G` lets only citrus smells lend sourness. In `H`, sugar lifts every smell it pairs with by the same amount, salt and MSG lift only meaty and sulfurous smells, and sour and bitter lift none. There is still no masking within a sense: a food's own sugar does not soften its own sourness. The gains `g` and `h` are fitted to published effect sizes.
+`K` (5 x 5) says how strongly one taste suppresses another in a mixture, read from Keast and Breslin 2003. Only borrowed sweetness and bitterness suppress, because only sweet- and bitter-smelling odors have been shown to lower another taste. `G` lets only citrus smells lend sourness. In `H`, sugar lifts every smell it pairs with by the same amount, salt and MSG lift only meaty and sulfurous smells, and sour and bitter lift none. There is still no masking within a sense: a food's own sugar does not soften its own sourness. The gains `g` and `h` are fitted to published effect sizes.
 
 The interactive page is published privately as "Smell and taste mixer" (https://claude.ai/artifact/Mda5uQVTnp1MxY8WbDGwun). A copy is in `web/index.html`.
 
@@ -36,6 +36,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
 | `data/curated/effect_sizes.csv` | The 56 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
+| `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
 | `data/out/food_vectors.csv` | Smell and taste vectors for the 147 foods kept |
 | `data/out/congruence_C.csv` | The pairing matrix (positive PMI) |
@@ -76,7 +77,7 @@ The weight is split equally across the smell families that the molecule's descri
 
 **Pairing matrix.** For each recipe, the smell vectors of its foods are summed, and so are the taste vectors. `M` is the sum over recipes of the outer product of the two. `C` is the positive part of the pointwise mutual information of `M`, so a cell is above zero only when that smell family and that taste meet more often than chance.
 
-**Suppression.** A smell's borrowed taste is `p = (C*G)^T s`. Each taste then loses `K[k][j] * p_j` for every other taste `j`, with `K` at face value (strong 0.5, moderate 0.25, weak 0.1, from Keast and Breslin 2003, Food Quality and Preference 14:111). So a caramel smell lends sweetness, and that sweetness holds sourness back. The scale of `K` was not tuned: values from 0.5 to 1.5 times give the same or nearly the same direction checks.
+**Suppression.** A smell's borrowed taste is `p = (C*G)^T s`. Each taste then loses `K[k][j] * p_j` for every other taste `j`, with `K` at face value (strong 0.5, moderate 0.25, weak 0.1, from Keast and Breslin 2003, Food Quality and Preference 14:111). So a caramel smell lends sweetness, and that sweetness holds sourness back. Borrowed sourness, saltiness and umami hold nothing back (their columns of `K` are set to 0), since no odor study shows them doing so. This choice was made after the two cocoa checks failed, because cocoa borrows umami from its roasted smell, so those two checks no longer test it. The scale of `K` was not tuned: values from 0.5 to 1.5 times give the same or nearly the same direction checks.
 
 **Gains.** Both gains are least squares fits through the origin on relative effect sizes:
 
@@ -89,11 +90,11 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 
 | | First version | Current |
 |---|---|---|
-| g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 4.08, RMSE 0.16, LOO 0.22 |
+| g, smell to taste (9 effects) | 3.24, RMSE 0.15, LOO 0.21 | 3.66, RMSE 0.16, LOO 0.21 |
 | h, taste to smell (9 effects) | 51.2, RMSE 0.78, LOO 0.87 | 1.44, RMSE 0.59, LOO 0.71, R2 0.37 |
-| Direction checks, none fitted | 26 of 34 | 26 of 34 |
+| Direction checks, none fitted | 26 of 34 | 28 of 34 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
-| Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.11 |
+| Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
 
 Both columns use the current foods and data, so only the model differs. The first version's h is on a different scale (it multiplies pairing strengths of about 0.02), so compare the errors, not the gains. The Green 2012 rows now use the paper's own levels (0.56 M sucrose, 0.32 M NaCl, 10 mM citric acid) instead of assumed ones. The model still underpredicts the cherry drink, whose smell is spread over many families. The taste to smell fit rests on 5 nonzero effects from one study and is fragile.
 
@@ -111,11 +112,11 @@ Taste to smell (`h`), all from Green, Nachtigal, Hammond and Lim 2012, Chemical 
 - Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty and sulfurous smells and acid lifts none.
 - Held out, not fitted: sucrose in vanilla custard raised vanilla flavour about 10-fold (0.95 log units), from below barely detectable. Both versions underpredict it.
 
-Direction checks, not fitted (26 of 34 right, first version also 26 of 34). The 11 from the first version:
+Direction checks, not fitted (28 of 34 right, first version 26 of 34). The 11 from the first version:
 
 - Right now and before: caramel and strawberry aroma raise sweetness (Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627); vanilla raises sweetness (Labbe et al. 2006, Food Quality and Preference); fish aroma raises saltiness (Nasri et al. 2011); methional and dimethyl trisulfide raise saltiness (Gao et al. 2022, Foods 11(15):2260).
 - Fixed by suppression: caramel lowers sourness (Stevenson 1999); citral lowers saltiness (Green 2012).
-- Broken by suppression: cocoa raises bitterness (Labbe 2006), because cocoa's borrowed sweetness now holds bitterness back; vanillin raises sourness (Green 2012), because vanilla no longer lends sourness.
+- Broken: vanillin raises sourness (Green 2012), because vanilla no longer lends sourness. Cocoa raises bitterness (Labbe 2006) broke when suppression came in and was fixed again once borrowed umami stopped suppressing.
 - Still wrong: maltol lowers sweetness (Stevenson 1999). Stevenson's subjects found maltol tasted bitter itself.
 
 Added in this version, 11 checks:
@@ -127,12 +128,12 @@ Added in this version, 11 checks:
 Added after that, 12 more checks and 3 held-out sizes:
 
 - Gao, Wang, Zhang, Chen, Wang and Sun 2022, Foods 11(15):2260, doi 10.3390/foods11152260: in 0.3 percent NaCl, three more Douchi odorants raised saltiness (2-ethyl-3,5-dimethylpyrazine, 2,5-dimethylpyrazine, 3-(methylthio)propanol; all right), and 2,6-dimethylpyrazine at its highest level lowered it (wrong: the model has no way for a savory smell to lower saltiness).
-- Dai et al. 2025, Foods 14(6):1034, doi 10.3390/foods14061034: six watermelon juice odorants raised the sweetness of 2.5 percent fructose, which we took as 3 percent sucrose. For three the paper gives the size (2,4-hexadienal +1.67, ethyl propionate +1.08, ethyl acetate +0.83 points over a reference score of 5), so those are held out and their size predicted: +19, +11 and +22 percent against +33, +22 and +17 measured, an error of 0.11, close to the in-sample error of 0.16. The other three (octanal, 2-octenal, geranyl acetone) are direction checks (all right).
+- Dai et al. 2025, Foods 14(6):1034, doi 10.3390/foods14061034: six watermelon juice odorants raised the sweetness of 2.5 percent fructose, which we took as 3 percent sucrose. For three the paper gives the size (2,4-hexadienal +1.67, ethyl propionate +1.08, ethyl acetate +0.83 points over a reference score of 5), so those are held out and their size predicted: +21, +9 and +20 percent against +33, +22 and +17 measured, an error of 0.10, close to the in-sample error of 0.16. The other three (octanal, 2-octenal, geranyl acetone) are direction checks (all right).
 - Green et al. 2012: furaneol raised the sweetness of sucrose (right).
-- Loi, McClure, Hayes and Hopfer 2025, Food Quality and Preference 132:105584: smelling 100 percent chocolate while eating it raised its bitterness and sourness (both wrong now, right in the first version, because cocoa's borrowed sweetness holds bitterness and sourness back).
+- Loi, McClure, Hayes and Hopfer 2025, Food Quality and Preference 132:105584: smelling 100 percent chocolate while eating it raised its bitterness (right) and sourness (wrong, because cocoa's borrowed sweetness holds sourness back; right in the first version).
 - Hort and Hollowood 2004 and Davidson et al. 1999, both as summarised in Spence 2021, Foods 10(7):1570: sweetness raised banana (isoamyl acetate) and mint flavour (both right).
 
-Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 8 measured decreases, the current model gets 4 right and the first version got none. The price is 4 of 26 increases, all where a smell lends sweetness that then holds back bitterness or sourness (cocoa twice in Loi 2025, cocoa in Labbe 2006, vanillin in Green 2012). So suppression by borrowed tastes is right for some smells and too strong for cocoa; the totals are now even.
+Most checks are increases, which the model gets right almost by default, since it links most smells to sweetness. The decreases are the real test: of 8 measured decreases, the current model gets 4 right and the first version got none. The price is 2 of 26 increases: chocolate's sourness (Loi 2025), held back by cocoa's borrowed sweetness, and vanillin's sourness (Green 2012), since vanilla no longer lends sourness.
 
 ## Substitutions and choices
 

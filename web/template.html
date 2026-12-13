@@ -33,10 +33,11 @@ select,input[type=range]{width:100%;min-height:44px;font:inherit;font-size:16px}
 select{border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
 input[type=range]{accent-color:var(--b)}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-.val{font-variant-numeric:tabular-nums;font-weight:600}
+.val{font-variant-numeric:tabular-nums;font-weight:600;display:inline-block;min-width:8.5em}
 .pre{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
 .pre button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
 .pre button:hover{background:var(--card)}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
 @media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border-radius:14px;padding:16px 18px}
@@ -49,9 +50,12 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .sb{background:var(--base)}.sa{background:var(--a)}.sbb{background:var(--b)}
 .ca,.cb{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 7px)}.ca{--c:var(--a)}.cb{--c:var(--b)}
 .row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:12px 0 0}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px 16px;font-size:14px;margin:12px 0 0}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.read{font-size:18px;margin:16px 0 0;max-width:80ch}
+.read{font-size:18px;margin:16px 0 0;max-width:80ch;min-height:calc(3 * 1.55em)}
+.how{font-size:16px;margin:6px 0 0}
+.how button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;cursor:pointer}
+@media(max-width:600px){.read{min-height:calc(5 * 1.55em)}}
 .read b{font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:18px 0 8px}
 .steps div{border-top:3px solid var(--ink);padding-top:10px}
@@ -74,7 +78,7 @@ ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .small{font-size:14px;color:var(--mut)}
 .fold{margin:14px 0}.fold>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"+ ";display:inline-block;width:1.1em}.fold[open]>summary::before{content:"- "}.fold.mini>summary{font-size:15px;font-weight:700;padding:4px 0}.fold.mini{margin:6px 0 0}
 footer{border-top:1px solid var(--line)}
-.lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:7.5em;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .lang:hover{background:var(--card)}
 :lang(zh) h1,:lang(zh) h2,:lang(zh) h3{line-height:1.3}
 :lang(zh) h1{max-width:15em}:lang(zh) h2{max-width:18em}
@@ -102,12 +106,13 @@ footer{border-top:1px solid var(--line)}
 <div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
 </div>
 <div class="key"><span style="--c:var(--base)" data-i18n="key.base">Mix before any interaction</span><span style="--c:var(--a)" id="ka" data-i18n="key.shiftA">Shift caused by food A</span><span style="--c:var(--b)" id="kb" data-i18n="key.shiftB">Shift caused by food B</span></div>
-<p class="read" id="read"></p>
+<p class="read" id="read" aria-live="polite"></p>
+<p class="how"><button type="button" id="gohow" data-i18n="read.how">How does this work?</button></p>
 </div></section>
 
 <section class="band"><div class="in">
 <h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
-<details class="fold"><summary data-i18n="fold.how">Show how the model works</summary>
+<details class="fold" id="howfold"><summary data-i18n="fold.how">Show how the model works</summary>
 <div class="steps">
 <div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
 <div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,209 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
@@ -231,9 +236,12 @@ const cs=t=>S.map((_,j)=>T.reduce((a,_,k)=>a+H[j][k]*t[k],0));
 const sc=(v,w)=>v.map(x=>x*w);
 // A shift can be negative (a smell holding a taste back). The kept part of the base
 // is solid, the part taken away is hatched in the colour of the food that took it.
-function rows(names,base,da,db){
+// Each panel keeps one bar scale, so bars do not rescale as foods or sliders change.
+// The scale only steps up, in steps of 5, when a value would not fit.
+function rows(names,base,da,db,fix){
   const tot=base.map((b,i)=>Math.max(0,b+da[i]+db[i]));
-  const mx=Math.max(1,...base.map((b,i)=>b+Math.max(0,da[i])+Math.max(0,db[i])));
+  const need=Math.max(...base.map((b,i)=>b+Math.max(0,da[i])+Math.max(0,db[i])));
+  const mx=need<=fix?fix:Math.ceil(need/5)*5;
   return names.map((n,i)=>{
     const p=x=>(100*Math.max(0,x)/mx).toFixed(2)+'%';
     const na=Math.min(0,da[i]),nb=Math.min(0,db[i]);
@@ -251,8 +259,10 @@ function draw(){
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
   const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
-  $('tp').innerHTML=rows(TL,t0,dtA,dtB);
-  $('sp').innerHTML=rows(SL,s0,dsA,dsB);
+  $('tp').innerHTML=rows(TL,t0,dtA,dtB,10);
+  $('sp').innerHTML=rows(SL,s0,dsA,dsB,15);
+  const pa=$('fa').value,pb=$('fb').value;
+  $('pre').querySelectorAll('button').forEach(b=>{const p=presets[+b.dataset.i];b.setAttribute('aria-pressed',String((p[0]===pa&&p[1]===pb)||(p[0]===pb&&p[1]===pa)))});
   // readout: biggest relative taste change and biggest smell change, with drivers
   let bk=0,br=-1;T.forEach((_,i)=>{const r=Math.abs(dtA[i]+dtB[i]);if(r>br){br=r;bk=i}});
   const dk=dtA[bk]+dtB[bk],sg=dk<0?-1:1;
@@ -315,6 +325,7 @@ if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix'
 else{$('fa').value='soy_sauce';$('fb').value='garlic'}
 ['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+$('gohow').addEventListener('click',()=>{const d=$('howfold');d.open=true;d.closest('section').scrollIntoView({behavior:'smooth'})});
 $('lang').addEventListener('click',()=>{
   lang=lang==='zh'?'en':'zh';
   try{localStorage.setItem('st-lang',lang)}catch(e){}

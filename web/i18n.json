@@ -328,7 +328,8 @@
   "molecule.12587": "4-Methylpentanoic acid",
   "fit.clean": "Leaving out the checks that guided a model choice and those from the first version, the current version gets {ok} of {n} right and the first version {okOld}.",
   "molecule.5283345": "trans-2-Decenal",
-  "read.how": "How does this work?"
+  "read.how": "How does this work?",
+  "ctl.swap": "Swap A and B"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
@@ -658,6 +659,7 @@
   "molecule.12587": "4-甲基戊酸",
   "fit.clean": "去掉曾用于模型选择的检验和第一个版本的检验后，当前版本答对 {ok}/{n}，第一个版本答对 {okOld}。",
   "molecule.5283345": "反式-2-癸烯醛",
-  "read.how": "这是怎么算出来的？"
+  "read.how": "这是怎么算出来的？",
+  "ctl.swap": "交换 A 和 B"
  }
 }

@@ -38,6 +38,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .pre button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
 .pre button:hover{background:var(--card)}
 .pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#swap{border-style:dashed}
 .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
 @media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border-radius:14px;padding:16px 18px}
@@ -100,7 +101,7 @@ footer{border-top:1px solid var(--line)}
 <div><label for="mix"><span data-i18n="ctl.share">Share of food A:</span> <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
 <div><label for="str"><span data-i18n="ctl.strength">Effect strength:</span> <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
 </div>
-<div class="pre" id="pre"></div>
+<div class="pre"><button type="button" id="swap" data-i18n="ctl.swap">Swap A and B</button><span id="pre" style="display:contents"></span></div>
 <div class="panels">
 <div class="panel"><h3 data-i18n="panel.taste">Taste</h3><p class="unit" data-i18n="panel.tasteUnit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
 <div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
@@ -325,6 +326,7 @@ if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix'
 else{$('fa').value='soy_sauce';$('fb').value='garlic'}
 ['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+$('swap').addEventListener('click',()=>{const a=$('fa').value;$('fa').value=$('fb').value;$('fb').value=a;$('mix').value=100-$('mix').value;draw()});
 $('gohow').addEventListener('click',()=>{const d=$('howfold');d.open=true;d.closest('section').scrollIntoView({behavior:'smooth'})});
 $('lang').addEventListener('click',()=>{
   lang=lang==='zh'?'en':'zh';

@@ -7,7 +7,8 @@ Each food gets a taste vector `t` over the 5 basic tastes and a smell vector `s`
 ```
 t' = t + g * E^T s,  E = (C*G) - suppression    (a smell lends the tastes it usually comes with,
                                                 and those borrowed tastes hold back other tastes)
-s' = s + H t,  H = h * [C > 0] * gate    (a taste lifts only the smells it pairs with, and only where studies show it)
+s' = s + H t,  H = h * [C > 0] * gate    (a taste lifts only the smells it pairs with, and only where studies show it;
+                                          acid at half strength)
 ```
 
 `K` (5 x 5) says how strongly one taste suppresses another in a mixture, read from Keast and Breslin 2003. Only borrowed sweetness and bitterness suppress, because only sweet- and bitter-smelling odors have been shown to lower another taste. A smell family's borrowed taste holds back only tastes that family goes with less, so a smell's own main lift wins (lemon's citrus smell raises sourness instead of its borrowed sweetness holding sourness back). `G` lets only citrus smells lend sourness. In `H`, sugar lifts every smell it pairs with by the same amount, salt and MSG lift only meaty smells, acid lifts only fruity smells, and bitter lifts none. There is still no masking within a sense: a food's own sugar does not soften its own sourness. The gains `g` and `h` are fitted to published effect sizes.
@@ -34,7 +35,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
-| `data/curated/effect_sizes.csv` | The 123 published effects used to fit and check the model, with sources |
+| `data/curated/effect_sizes.csv` | The 126 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
@@ -100,7 +101,7 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 | Held out: onion aroma and vanillin on all five tastes, 2 rises and 8 nulls (Wise and Ledyard 2022) | error 0.21 | error 0.18 |
 | Held out: MSG on onion aroma, no effect (Wise and Ledyard 2022) | predicted +290 percent | predicted 0 (used to set the gate) |
 | Held out: honey aroma raised the sweetness of honey 24 percent (Mulheron 2024) | predicted +14 percent | predicted +15 percent |
-| All 18 held-out smell to taste effects | error 0.179 | error 0.163 |
+| All 21 held-out smell to taste effects | error 0.188 | error 0.157 |
 | Held-out taste to smell sizes that guided no choice: sugar on onion, sugar on vanilla milk, caffeine and citric acid on coffee (Lim 2014), MSG on chicken soup (Nishimura 2016), sweetness blocked in four foods (Hudson 2018) | error 0.68 | error 0.44 |
 | Held out, added last: MSG raised chicken soup aroma 2.5-fold (Nishimura 2016) | predicted +330 percent | predicted +25 percent |
 | Held out, added last: sugar raised vanilla flavour in vanilla milk 33 percent (Wang 2018) | predicted +39 percent | predicted +64 percent |
@@ -151,7 +152,7 @@ Added after that, 28 more checks and 16 held-out sizes:
 - Alfaro, Crowder, Sarma, Arthur and Pepino 2021, Chemical Senses 46:bjab026: without a nose clip, sucrose with strawberry extract tasted sweeter and coffee more bitter (both right), and citric acid with lemon extract more sour (wrong at first, because lemon's smell borrowed more sweetness than sourness, and the borrowed sweetness held sourness back). A smell family's borrowed taste now holds back only tastes the family goes with less, so citrus no longer holds back its own sourness. Right now; this check guided that rule, so it no longer counts as a test. The rule changed no other check.
 - Shan, Pu, Cao, Shi, Li, Xiong, Li, Sun and Zhang 2024, Food Chemistry: X 22:101339: six yeast extract odorants raised the saltiness of 5 g/L NaCl: 2-methylpyrazine, 2,6-dimethylpyrazine, 2-methyl-3-furanthiol, furfuryl mercaptan, thiazole and 4-methylpentanoic acid (all 6 right in both versions). Here 2,6-dimethylpyrazine raised saltiness, while Gao 2022 found it lowered saltiness at its highest level.
 
-Added last, after every model choice above, as a fresh test (15 of 26 right now and 17 of 26 in the first version, plus twelve held-out sizes):
+Added last, after every model choice above, as a fresh test (15 of 26 right now and 17 of 26 in the first version, plus fifteen held-out sizes):
 
 - King, Duineveld, Arents, Meyners, Schroff and Soekhai 2007, Food Quality and Preference 18:286: raising sugar from 8 to 12 Brix in apple and orange drinks raised fruity aroma (right) and lowered green aroma (wrong: sugar has no way to lower a smell).
 - Arvisenet et al. 2018, Food Quality and Preference: in model wines, raising sugar from 5 to 80 g/L raised fruity aroma (right).
@@ -170,6 +171,7 @@ Added last, after every model choice above, as a fresh test (15 of 26 right now 
 - Hudson et al. 2018 again: miracle fruit, which makes acids taste sweet, made lemon, vinegar, strawberry and tomato much sweeter and less sour. Lemon and vinegar flavour fell, strawberry and tomato flavour rose. The current version gets strawberry and tomato right and lemon and vinegar wrong: it predicts lemon and vinegar flavour rising, because sugar lifts citrus smells while acid lifts only fruity ones. Strawberry came out as a slight drop until acid's lift was halved (see below), so it no longer counts as a test. The first version gets lemon and vinegar right by predicting that every flavour falls, strawberry by more than 100 percent. Sugar and acid levels were turned from ratings with assumed power laws.
 - McBride and Johnson 1987, International Journal of Food Science and Technology 22:399: in a lemon juice drink, more sugar and more citric acid each raised overall flavour strength, acid more than sugar (both right in both versions, though the current version predicts a much smaller lift from acid, +5 percent against +78, since lemon's smell is mostly citrus). Overall flavour strength may include some of the taste itself.
 - Labbe, Damevin, Vaccher, Morgenegg and Martin 2006, Food Quality and Preference 17:582: vanilla aroma raised not only the sweetness but also the bitterness of an unfamiliar caffeinated milk drink, which the authors did not expect (right in the first version, wrong now: vanilla's borrowed sweetness holds bitterness back). The caffeine level was assumed.
+- Stevenson, Prescott and Boakes 1999, read again for its nulls: lychee odor and angelica oil did not change the sourness of citric acid, and mango odor did not change the sweetness of sucrose. Held out as sizes of zero: the current version predicts -4, -8 and +18 percent, the first version +36, +6 and +18 percent.
 
 Three of these fresh studies (King, Gous, Tsitlakidou) agree that more sugar lowers sharp green or citrus notes in fruit drinks, while Veldhuizen and Lim found sugar raised lemon and citral. The model can only let sugar lift a smell it pairs with, so it misses the drops; we left that as is rather than add a rule chosen after seeing these checks.
 
@@ -195,7 +197,7 @@ Read but not used: Zhao et al. 2025 (Foods 14:3041) found that sulfur, pyrazine 
 
 ## Weakest assumptions
 
-1. Few measured effects back the gains, 9 for `g` and 9 for `h`, with 29 more held out to test them, and several had an assumed sugar or salt level. The taste to smell gain rests on one study (Green 2012): later searches found more studies where sugar or acid raised aroma (Pfeiffer 2006, King 2007, Arvisenet 2018, Veldhuizen 2018) but none with sizes we could read, so they are direction checks and `h` was not refitted. The one new size found, Wang 2018 on vanilla milk, was held out as a test instead of fitted: the current `h` overpredicts it about twofold, while it underpredicts Green's custard about threefold, so `h` is uncertain by roughly that much either way. Fitting Wang as well would barely move `h` (it still rounds to 1.4, LOO 0.66 against 0.71), because Green's larger effects dominate. Fitting both Wang and Nishimura's MSG on chicken soup gives `h` 1.5 and still predicts only +26 percent for the soup against 2.5-fold: one shared strength cannot cover sugar on vanilla milk (+33 percent) and MSG on chicken soup (+150 percent) at once, so MSG probably needs its own, larger strength once more sized studies exist.
+1. Few measured effects back the gains, 9 for `g` and 9 for `h`, with 32 more held out to test them, and several had an assumed sugar or salt level. The taste to smell gain rests on one study (Green 2012): later searches found more studies where sugar or acid raised aroma (Pfeiffer 2006, King 2007, Arvisenet 2018, Veldhuizen 2018) but none with sizes we could read, so they are direction checks and `h` was not refitted. The one new size found, Wang 2018 on vanilla milk, was held out as a test instead of fitted: the current `h` overpredicts it about twofold, while it underpredicts Green's custard about threefold, so `h` is uncertain by roughly that much either way. Fitting Wang as well would barely move `h` (it still rounds to 1.4, LOO 0.66 against 0.71), because Green's larger effects dominate. Fitting both Wang and Nishimura's MSG on chicken soup gives `h` 1.5 and still predicts only +26 percent for the soup against 2.5-fold: one shared strength cannot cover sugar on vanilla milk (+33 percent) and MSG on chicken soup (+150 percent) at once, so MSG probably needs its own, larger strength once more sized studies exist.
 
    Five changes to the taste to smell term were tried and rejected:
    - MSG with its own strength. Setting the umami row's gain in `taste_to_smell.csv` to "fitted separately" fits it on the MSG effects alone. Fitted on Nishimura's soup, the only sized MSG effect, it comes out at 8.5, six times sugar's. Nothing is left to test it on, and on the page it would raise the meaty aroma of soy sauce with garlic from 2.6 to 49.9, which is not believable. The cause is the form, not the strength: the lift is added on top of a smell, so a strength big enough to lift a strong broth aroma 2.5-fold makes a weak meaty note grow nineteenfold. The option stays in the code, switched off.

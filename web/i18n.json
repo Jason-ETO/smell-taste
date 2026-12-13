@@ -306,7 +306,12 @@
   "molecule.1549778": "Geranyl acetone",
   "molecule.31276": "Isoamyl acetate (banana)",
   "molecule.26447": "Menthone (mint)",
-  "molecule.31260": "3-Methyl-1-butanol"
+  "molecule.31260": "3-Methyl-1-butanol",
+  "molecule.7976": "2-Methylpyrazine",
+  "molecule.34286": "2-Methyl-3-furanthiol",
+  "molecule.7363": "Furfuryl mercaptan",
+  "molecule.9256": "Thiazole",
+  "molecule.12587": "4-Methylpentanoic acid"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
@@ -614,6 +619,11 @@
   "molecule.1549778": "香叶基丙酮",
   "molecule.31276": "乙酸异戊酯（香蕉）",
   "molecule.26447": "薄荷酮（薄荷）",
-  "molecule.31260": "3-甲基-1-丁醇"
+  "molecule.31260": "3-甲基-1-丁醇",
+  "molecule.7976": "2-甲基吡嗪",
+  "molecule.34286": "2-甲基-3-呋喃硫醇",
+  "molecule.7363": "糠硫醇",
+  "molecule.9256": "噻唑",
+  "molecule.12587": "4-甲基戊酸"
  }
 }

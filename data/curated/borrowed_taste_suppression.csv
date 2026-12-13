@@ -1,6 +1,6 @@
-borrowed_taste,suppresses,evidence
-sweet,yes,"Sweet-smelling odors lowered sourness (caramel; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627) and bitterness (Isogai and Wise 2016, Chemical Senses 41:557)"
-bitter,yes,"A bitter-smelling odor lowered sweetness (Isogai and Wise 2016)"
-sour,no,"No study found a sour-smelling odor lowering another taste"
-salty,no,"No study found a salty-smelling odor lowering another taste"
-umami,no,"No study found a savory odor lowering another taste; savory odors raised saltiness (Nasri 2011, Gao 2022). Chosen after the cocoa checks (Labbe 2006, Loi 2025) failed, so those two checks no longer test this choice"
+borrowed_taste,suppresses,holds_back,evidence
+sweet,yes,sour+bitter,"Sweet-smelling odors lowered sourness (caramel; Stevenson, Prescott and Boakes 1999, Chemical Senses 24:627) and bitterness (Isogai and Wise 2016, Chemical Senses 41:557). Holds back only sourness and bitterness, the two tastes a sweet-smelling odor has been shown to lower; no study has shown one lowering saltiness, and ham odorants, sotolon and a soy sauce alcohol raised it (Xiao 2024, Batenburg, Manabe 2020)"
+bitter,yes,sweet,"A bitter-smelling odor lowered sweetness (Isogai and Wise 2016). Holds back only sweetness, the one taste shown"
+sour,no,,No study found a sour-smelling odor lowering another taste
+salty,no,,No study found a salty-smelling odor lowering another taste
+umami,no,,"No study found a savory odor lowering another taste; savory odors raised saltiness (Nasri 2011, Gao 2022). Chosen after the cocoa checks (Labbe 2006, Loi 2025) failed, so those two checks no longer test this choice"

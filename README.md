@@ -10,7 +10,7 @@ t' = t + g * (I - K) (C*G)^T s    (a smell lends the tastes it usually comes wit
 s' = s + H t,  H = h * [C > 0] * gate    (a taste lifts only the smells it pairs with, and only where studies show it)
 ```
 
-`K` (5 x 5) says how strongly one taste suppresses another in a mixture, read from Keast and Breslin 2003. Only borrowed sweetness and bitterness suppress, because only sweet- and bitter-smelling odors have been shown to lower another taste. `G` lets only citrus smells lend sourness. In `H`, sugar lifts every smell it pairs with by the same amount, salt and MSG lift only meaty and sulfurous smells, and sour and bitter lift none. There is still no masking within a sense: a food's own sugar does not soften its own sourness. The gains `g` and `h` are fitted to published effect sizes.
+`K` (5 x 5) says how strongly one taste suppresses another in a mixture, read from Keast and Breslin 2003. Only borrowed sweetness and bitterness suppress, because only sweet- and bitter-smelling odors have been shown to lower another taste. `G` lets only citrus smells lend sourness. In `H`, sugar lifts every smell it pairs with by the same amount, salt and MSG lift only meaty smells, and sour and bitter lift none. There is still no masking within a sense: a food's own sugar does not soften its own sourness. The gains `g` and `h` are fitted to published effect sizes.
 
 The interactive page is published privately as "Smell and taste mixer" (https://claude.ai/artifact/Mda5uQVTnp1MxY8WbDGwun). A copy is in `web/index.html`.
 
@@ -34,7 +34,7 @@ You need Python 3 with numpy. `build.py` also takes `[raw_dir] [out_dir]` if the
 | `data/curated/foods.csv` | 167 foods, with recipe names, FlavorDB entity, USDA food number, curated free glutamate and organic acid, and where each amount came from |
 | `data/curated/descriptor_map.csv` | Keywords that sort FlavorDB odor descriptors into 15 smell families |
 | `data/curated/taste_compounds.csv` | Taste detection thresholds and relative sweetness |
-| `data/curated/effect_sizes.csv` | The 56 published effects used to fit and check the model, with sources |
+| `data/curated/effect_sizes.csv` | The 68 published effects used to fit and check the model, with sources |
 | `data/curated/taste_suppression.csv` | The taste on taste suppression matrix `K`, with its source |
 | `data/curated/borrowed_taste_suppression.csv` | Which borrowed tastes may suppress (sweet and bitter), with the odor studies behind each |
 | `data/curated/taste_to_smell.csv` | Which tastes lift which smells, with the evidence |
@@ -82,7 +82,7 @@ The weight is split equally across the smell families that the molecule's descri
 **Gains.** Both gains are least squares fits through the origin on relative effect sizes:
 
 - `g`: observed relative taste change against `((I - K) (C*G)^T s)_k / t_k`, where `s` is the added aroma and `t` the base taste
-- `h`: observed relative aroma change against `([C > 0]*gate dt) . p / L`, where `dt` is the added taste, `p` the unit direction of the aroma, and `L` = 7.16 a moderate smell level (the median food smell vector length). `h` is the sugar gain; salt and MSG are given the same gain on meaty and sulfurous smells, because the studies give only the direction. A taste lifts every smell it pairs with by the same amount, not in proportion to the pairing strength: Green et al. 2012 concluded that pairing is necessary but not sufficient, and in their data the strength of the pairing did not predict the size of the lift (citral, a weak sweet pairing, was lifted as much as vanillin). Scaling by pairing strength gave LOO error 0.97; equal lifts give 0.71. Roasted smells are left out of salt's and MSG's reach, because Linscott tested broth aromas and Green found salt did nothing for vanillin, which FlavorDB tags as roasted
+- `h`: observed relative aroma change against `([C > 0]*gate dt) . p / L`, where `dt` is the added taste, `p` the unit direction of the aroma, and `L` = 7.16 a moderate smell level (the median food smell vector length). `h` is the sugar gain; salt and MSG are given the same gain on meaty smells, because the studies give only the direction. A taste lifts every smell it pairs with by the same amount, not in proportion to the pairing strength: Green et al. 2012 concluded that pairing is necessary but not sufficient, and in their data the strength of the pairing did not predict the size of the lift (citral, a weak sweet pairing, was lifted as much as vanillin). Scaling by pairing strength gave LOO error 0.97; equal lifts give 0.71. Roasted and sulfurous smells are left out of salt's and MSG's reach, because Linscott tested broth aromas, Green found salt did nothing for vanillin (which FlavorDB tags as roasted), and Wise and Ledyard 2022 found MSG did nothing for onion aroma. The onion result was a held-out effect when this choice was made, so it no longer tests it
 
 ## What was fitted, and from which studies
 
@@ -95,6 +95,8 @@ Fit before and after, on the same effects (error is RMSE in relative change; LOO
 | Direction checks, none fitted | 26 of 34 | 28 of 34 |
 | Held out: vanilla custard, sugar raised vanilla flavour 7.9 times | predicted +156 percent | predicted +259 percent |
 | Held out: 3 watermelon odors in fructose raised sweetness 17 to 33 percent (Dai 2025) | error 0.11 | error 0.10 |
+| Held out: onion aroma and vanillin on all five tastes, 2 rises and 8 nulls (Wise and Ledyard 2022) | error 0.21 | error 0.18 |
+| Held out: MSG on onion aroma, no effect (Wise and Ledyard 2022) | predicted +290 percent | predicted 0 (used to set the gate) |
 
 Both columns use the current foods and data, so only the model differs. The first version's h is on a different scale (it multiplies pairing strengths of about 0.02), so compare the errors, not the gains. The Green 2012 rows now use the paper's own levels (0.56 M sucrose, 0.32 M NaCl, 10 mM citric acid) instead of assumed ones. The model still underpredicts the cherry drink, whose smell is spread over many families. The taste to smell fit rests on 5 nonzero effects from one study and is fragile.
 
@@ -109,7 +111,7 @@ Taste to smell (`h`), all from Green, Nachtigal, Hammond and Lim 2012, Chemical 
 
 - 0.56 M sucrose (19.2 percent) doubled rated aroma of citral and vanillin, and tripled furaneol.
 - In a cherry drink, doubling sugar raised aroma by 175 percent (4.8 to 9.6 percent sucrose) and then by 86 percent (9.6 to 19.2 percent).
-- Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty and sulfurous smells and acid lifts none.
+- Salt and citric acid had no effect on citral or vanillin aroma. These four zero rows are in the fit, and the current model gets them exactly, because salt lifts only meaty smells and acid lifts none.
 - Held out, not fitted: sucrose in vanilla custard raised vanilla flavour about 10-fold (0.95 log units), from below barely detectable. Both versions underpredict it.
 
 Direction checks, not fitted (28 of 34 right, first version 26 of 34). The 11 from the first version:
@@ -130,6 +132,7 @@ Added after that, 12 more checks and 3 held-out sizes:
 - Gao, Wang, Zhang, Chen, Wang and Sun 2022, Foods 11(15):2260, doi 10.3390/foods11152260: in 0.3 percent NaCl, three more Douchi odorants raised saltiness (2-ethyl-3,5-dimethylpyrazine, 2,5-dimethylpyrazine, 3-(methylthio)propanol; all right), and 2,6-dimethylpyrazine at its highest level lowered it (wrong: the model has no way for a savory smell to lower saltiness).
 - Dai et al. 2025, Foods 14(6):1034, doi 10.3390/foods14061034: six watermelon juice odorants raised the sweetness of 2.5 percent fructose, which we took as 3 percent sucrose. For three the paper gives the size (2,4-hexadienal +1.67, ethyl propionate +1.08, ethyl acetate +0.83 points over a reference score of 5), so those are held out and their size predicted: +21, +9 and +20 percent against +33, +22 and +17 measured, an error of 0.10, close to the in-sample error of 0.16. The other three (octanal, 2-octenal, geranyl acetone) are direction checks (all right).
 - Green et al. 2012: furaneol raised the sweetness of sucrose (right).
+- Wise and Ledyard 2022, Chemosensory Perception 15(2):70-86, all held out: an onion thiol (300 ppb, standing in as the sulfurous family, since FlavorDB lacks it) raised the savory taste of 18 mM MSG by 76 percent (predicted +48) and changed no other taste; vanillin raised the sweetness of 200 mM sucrose by 55 percent (predicted +10, a clear underprediction at this high sugar level) and changed no other taste (predicted -16 percent for sourness, from borrowed sweetness); MSG and sucrose did not change onion aroma.
 - Loi, McClure, Hayes and Hopfer 2025, Food Quality and Preference 132:105584: smelling 100 percent chocolate while eating it raised its bitterness (right) and sourness (wrong, because cocoa's borrowed sweetness holds sourness back; right in the first version).
 - Hort and Hollowood 2004 and Davidson et al. 1999, both as summarised in Spence 2021, Foods 10(7):1570: sweetness raised banana (isoamyl acetate) and mint flavour (both right).
 
@@ -154,7 +157,7 @@ Most checks are increases, which the model gets right almost by default, since i
 3. FlavorDB gives presence, not amount. One nominal concentration stands in for every molecule, and its value is arbitrary. No open, downloadable table of aroma molecule amounts per food was reachable from the build machine, so this is unchanged.
 4. Organic acid amounts are approximate typical values, not checked against a table. Free glutamate now has a named source for 41 foods, but those are typical values, not measurements of one sample, and sources disagree (squid is 146 mg per 100 g in the white paper and 20 to 30 on umamiinfo.com). The theobromine threshold (3 times caffeine) and the BitterDB weight are assumptions.
 5. The model is linear with no ceiling, and rating scale changes are treated as if they were in the model's log units.
-6. Suppression strengths come from a qualitative review, not from measurements, and there is no masking within a sense. Salt and MSG are assumed to lift meaty and sulfurous aroma as strongly as sugar lifts the smells it pairs with.
+6. Suppression strengths come from a qualitative review, not from measurements, and there is no masking within a sense. Salt and MSG are assumed to lift meaty aroma as strongly as sugar lifts the smells it pairs with.
 7. Smell families are coarse. Coffee's roasty sulfur compounds share a family with onion, so the model links coffee to umami.
 8. Sourness pairs with many smell families in recipes, because vinegar, citrus and wine are everywhere. Only citrus smells are allowed to lend sourness, which is a judgement, not a fitted result.
 9. About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.

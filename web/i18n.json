@@ -329,7 +329,10 @@
   "fit.clean": "Leaving out the checks that guided a model choice and those from the first version, the current version gets {ok} of {n} right and the first version {okOld}.",
   "molecule.5283345": "trans-2-Decenal",
   "read.how": "How does this work?",
-  "ctl.swap": "Swap A and B"
+  "ctl.swap": "Swap A and B",
+  "molecule.1068": "Dimethyl sulfide",
+  "molecule.440917": "D-Limonene",
+  "molecule.22201": "2,3-Dimethylpyrazine"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
@@ -660,6 +663,9 @@
   "fit.clean": "去掉曾用于模型选择的检验和第一个版本的检验后，当前版本答对 {ok}/{n}，第一个版本答对 {okOld}。",
   "molecule.5283345": "反式-2-癸烯醛",
   "read.how": "这是怎么算出来的？",
-  "ctl.swap": "交换 A 和 B"
+  "ctl.swap": "交换 A 和 B",
+  "molecule.1068": "二甲基硫醚",
+  "molecule.440917": "D-柠檬烯",
+  "molecule.22201": "2,3-二甲基吡嗪"
  }
 }

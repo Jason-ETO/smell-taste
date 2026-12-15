@@ -103,6 +103,12 @@ ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .lg span::before{content:"";display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:4px;border-top:2px dashed currentColor}
 .lg span.l1::before{height:10px;border:2px solid currentColor;background:color-mix(in srgb,currentColor 12%,transparent);vertical-align:-1px}
 .curve{margin-top:20px}
+.sub{font-size:22px;margin:22px 0 2px}
+.solo{max-width:560px;margin:0 auto}
+.vz .fa{fill:var(--a);fill-opacity:.22;stroke:var(--a);stroke-width:2.2;stroke-linejoin:round}
+.vz .fb{fill:var(--b);fill-opacity:.14;stroke:var(--b);stroke-width:2.2;stroke-dasharray:6 4;stroke-linejoin:round}
+.vz .va{fill:var(--a)}.vz .vb{fill:var(--b)}
+.vz .sv{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #tcurve{cursor:pointer;touch-action:pan-y}
 .mixl{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
 #mix{direction:rtl}
@@ -124,13 +130,22 @@ footer{border-top:1px solid var(--line)}
 <section class="band hero"><div class="in">
 <button type="button" class="lang" id="lang" lang="zh-Hans">中文</button>
 <h1 data-i18n="hero.title">Smell and taste lift each other along the pairings cooks already use</h1>
-<p class="lede" data-i18n="hero.lede">Pick two foods. The charts show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
+<p class="lede" data-i18n="hero.lede">Pick two foods. First see each food's own five basic tastes and fifteen smell families, then how they change once mixed, as each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
 <div class="ctl">
 <div><label for="fa" data-i18n="ctl.foodA">Food A</label><div class="pick"><input type="search" id="qa" class="fq" autocomplete="off"><select id="fa"></select></div></div>
 <div><label for="fb" data-i18n="ctl.foodB">Food B</label><div class="pick"><input type="search" id="qb" class="fq" autocomplete="off"><select id="fb"></select></div></div>
 <div><label for="mix" class="mixl"><span id="mixa"></span><span id="mixb"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
 </div>
 <div class="pre"><button type="button" id="swap" data-i18n="ctl.swap">Swap A and B</button><span id="pre" style="display:contents"></span></div>
+<h3 class="sub" data-i18n="single.title">Each food on its own</h3>
+<p class="unit" data-i18n="single.lede">Each food's own five tastes and fifteen smell families, before they are mixed. Each corner gives food A's value, then food B's.</p>
+<div class="lg" id="solokey"></div>
+<div class="panels">
+<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><div id="ta1"></div></div>
+<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><div id="sa1"></div></div>
+</div>
+<h3 class="sub" data-i18n="combine.title">How they combine</h3>
+<p class="unit" data-i18n="combine.lede">Mixed at the share you set, then each sense pushes on the other.</p>
 <div class="panels">
 <div class="panel"><div class="phead"><h3 data-i18n="panel.taste">Taste</h3><div class="tabs" id="tviews" role="group"><button type="button" data-v="radar" data-i18n="view.rank">Radar</button><button type="button" data-v="arrow" data-i18n="view.arrow">Before and after</button><button type="button" data-v="bars" data-i18n="view.bars">Where it comes from</button></div></div><div id="tp"></div></div>
 <div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10. Sorted by how much each family changes.</p><div id="sp"></div></div>
@@ -240,7 +255,7 @@ const t=k=>I[lang][k]??I.en[k]??k;
 const tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m);
 const tOr=(k,fb)=>has(k)?t(k):fb;  // translated text, or fb when the key is unknown
 const food=id=>t('food.'+id);
-let TL,SL;  // taste and smell labels in the chosen language, set by applyLang()
+let TL,SL,RL;  // taste and smell labels, and the short smell words the single-food radar uses, in the chosen language, set by applyLang()
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -354,6 +369,36 @@ function pies(t0,t1,da,db,mx,A,B){
   const key='<div class="key"><span style="--c:var(--base)">'+esc(t('pie.own'))+'</span><span style="--c:var(--a)">'+esc(tf('pie.by',{food:food(A.id)}))+'</span><span style="--c:var(--b)">'+esc(tf('pie.by',{food:food(B.id)}))+'</span></div>';
   return rSvg(s,lab)+key;
 }
+// ---- Each food on its own: one radar per sense, food A solid, food B dashed ----
+// Same simple style as the taste radar: a frame and spokes, no rings. Both foods share
+// one scale, the smallest round number that fits the larger of the two, so the two
+// shapes compare directly. Each corner gives food A's value, then food B's.
+function soloRadar(labels,cols,va,vb,o){
+  const n=labels.length,mx=niceRing(Math.max(...va,...vb)),ang=i=>-Math.PI/2+i*2*Math.PI/n,f=x=>x.toFixed(1);
+  const pt=(i,v)=>{const r=o.R*Math.max(0,Math.min(v,mx))/mx;return [o.cx+r*Math.cos(ang(i)),o.cy+r*Math.sin(ang(i))]};
+  const poly=v=>v.map((x,i)=>pt(i,x).map(f).join(',')).join(' ');
+  let s='<polygon class="gr" style="stroke-width:1.5" points="'+poly(labels.map(()=>mx))+'"/>';
+  labels.forEach((_,i)=>{const [x,y]=pt(i,mx);s+='<line class="gr" x1="'+o.cx+'" y1="'+o.cy+'" x2="'+f(x)+'" y2="'+f(y)+'"/>'});
+  s+='<polygon class="fb" points="'+poly(vb)+'"/><polygon class="fa" points="'+poly(va)+'"/>';
+  labels.forEach((l,i)=>{
+    const c=Math.cos(ang(i)),sn=Math.sin(ang(i)),lx=o.cx+(o.R+o.gap)*c,ly=o.cy+(o.R+o.gap)*sn;
+    const anc=c>0.05?'start':c<-0.05?'end':'middle',ty=sn<-0.5?ly-o.lh-2:sn>0.5?ly+o.lh-6:ly-o.lh/2+5;
+    s+='<text class="lb" text-anchor="'+anc+'" x="'+f(lx)+'" y="'+f(ty)+'"'+(cols?' style="fill:'+cols(i)+'"':'')+'>'+esc(l)+'</text>';
+    // A's value, a dot, then B's value, each placed on its own so the line never runs together
+    const a=fmt(va[i]),b=fmt(vb[i]),wd=t=>t.replace(/\./g,'').length*8.7+4.5,y2=f(ty+o.lh);
+    const d=anc==='start'?lx+wd(a)+6:anc==='end'?lx-wd(b)-6:lx;
+    s+='<text class="sv va" text-anchor="end" x="'+f(d-6)+'" y="'+y2+'">'+a+'</text><text class="sv" text-anchor="middle" x="'+f(d)+'" y="'+y2+'">·</text><text class="sv vb" text-anchor="start" x="'+f(d+6)+'" y="'+y2+'">'+b+'</text>';
+  });
+  return s;
+}
+function drawSolo(A,B){
+  const ar=(lab,va,vb)=>esc(food(A.id)+': '+lab.map((l,i)=>l+' '+fmt(va[i])).join(', ')+'. '+food(B.id)+': '+lab.map((l,i)=>l+' '+fmt(vb[i])).join(', ')+'.');
+  const svg=(o,body,aria)=>'<svg class="vz solo" viewBox="0 0 '+o.W+' '+o.H+'" role="img" aria-label="'+aria+'">'+body+'</svg>';
+  const OT={W:440,H:330,cx:220,cy:172,R:112,gap:14,lh:18},OS={W:470,H:430,cx:235,cy:215,R:140,gap:10,lh:17};
+  $('ta1').innerHTML=svg(OT,soloRadar(TL,tcol,A.t,B.t,OT),ar(TL,A.t,B.t));
+  $('sa1').innerHTML=svg(OS,soloRadar(RL,null,A.s,B.s,OS),ar(RL,A.s,B.s));
+  $('solokey').innerHTML='<span class="l1" style="color:var(--a)">'+esc(tf('radar.foodA',{food:food(A.id)}))+'</span><span style="color:var(--b)">'+esc(tf('radar.foodB',{food:food(B.id)}))+'</span>';
+}
 // Change in each taste caused by smell, across every share of food A
 const CW=680,CL=46,CR=118,CT=22,CB=44;
 function drawCurve(A,B,g,w){
@@ -389,6 +434,7 @@ function draw(){
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
   const [dtA,dtB]=cap(t0,sc(ct(sA),g),sc(ct(sB),g),CAPT),[dsA,dsB]=cap(s0,sc(cs(tA),h),sc(cs(tB),h),CAPS);
+  drawSolo(A,B);
   $('tp').innerHTML=tasteView(t0,dtA,dtB,A,B);
   drawCurve(A,B,g,w);
   $('tviews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===tv)));
@@ -454,6 +500,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
   const b=$('lang');b.textContent=t('lang.switch');b.lang=lang==='zh'?'en':'zh-Hans';
   TL=T.map(x=>t('taste.'+x));SL=S.map(x=>t('smell.'+x));
+  RL=S.map(x=>{const w=t('smellword.'+x);return w.charAt(0).toUpperCase()+w.slice(1)});
   fillSelects();fillPresets();renderHeatmap();renderFit();
 }
 applyLang();

@@ -12,7 +12,8 @@
 --bg:light-dark(#fffdf7,#1a1116);--ink:light-dark(#1c1a17,#f6efe6);--mut:light-dark(#5b544c,#c8bcb0);
 --sun:light-dark(#f5b800,#3a2130);--sunink:light-dark(#1c1a17,#f6efe6);
 --a:light-dark(#4a2338,#f5b800);--b:light-dark(#d7263d,#ff6b7d);--base:light-dark(#1c1a1733,#f6efe63d);
---card:light-dark(#ffffffcc,#ffffff10);--line:light-dark(#1c1a1722,#f6efe622)}
+--card:light-dark(#ffffffcc,#ffffff10);--line:light-dark(#1c1a1722,#f6efe622);
+--t-sweet:light-dark(#c2255c,#ff8ab8);--t-sour:light-dark(#4b7a0a,#a9e34b);--t-salty:light-dark(#1864ab,#74c0fc);--t-bitter:light-dark(#6741d9,#b197fc);--t-umami:light-dark(#c2410c,#ffa94d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -32,6 +33,8 @@ label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 select,input[type=range]{width:100%;min-height:44px;font:inherit;font-size:16px}
 select{border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
 input[type=range]{accent-color:var(--b)}
+.pick{display:flex;gap:6px}.pick select{flex:1;min-width:0}
+.fq{flex:0 0 6.5em;min-width:0;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .val{font-variant-numeric:tabular-nums;font-weight:600;display:inline-block;min-width:8.5em}
 .pre{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
@@ -39,7 +42,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .pre button:hover{background:var(--card)}
 .pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #swap{border-style:dashed}
-.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
 @media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border-radius:14px;padding:16px 18px}
 .panel h3{margin:0 0 2px}
@@ -54,15 +57,6 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 @media(max-width:480px){.panel{padding:12px}.row{grid-template-columns:7em minmax(0,1fr) 5.8em;gap:6px;font-size:14px}.row .n{font-size:13px}}
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px 16px;font-size:14px;margin:12px 0 0}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.sub{font-size:22px;margin:24px 0 2px}
-.leg{margin:4px 0 12px}.leg .dash::before{background:none;border:2px dashed var(--c);width:12px;height:12px}
-.radar{display:block;width:100%;height:auto;margin:6px auto 0;overflow:visible}
-.radar .ring{fill:none;stroke:var(--base);stroke-width:1}.radar .ax{stroke:var(--line);stroke-width:1}
-.radar text{fill:currentColor;font-size:13px}.radar .tick{font-size:10px;opacity:.75}
-.radar .pa{fill:color-mix(in srgb,var(--a) 24%,transparent);stroke:var(--a);stroke-width:2.5;stroke-linejoin:round}
-.radar .pb{fill:color-mix(in srgb,var(--b) 16%,transparent);stroke:var(--b);stroke-width:2.5;stroke-dasharray:6 4;stroke-linejoin:round}
-.radar .da{fill:var(--a)}.radar .db{fill:var(--b)}
-.radar .clip{font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.radar .ta{fill:var(--a)}.radar .tb{fill:var(--b)}
 .read{font-size:18px;margin:16px 0 0;max-width:80ch;min-height:calc(3 * 1.55em)}
 .how{font-size:16px;margin:6px 0 0}
 .how button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;cursor:pointer}
@@ -88,6 +82,32 @@ table.t td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul{padding-left:1.2em;max-width:76ch}li{margin:.3em 0}
 .small{font-size:14px;color:var(--mut)}
 .fold{margin:14px 0}.fold>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"+ ";display:inline-block;width:1.1em}.fold[open]>summary::before{content:"- "}.fold.mini>summary{font-size:15px;font-weight:700;padding:4px 0}.fold.mini{margin:6px 0 0}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin-bottom:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vz{display:block;width:100%;height:auto;overflow:visible}
+.vz text{fill:currentColor;font-size:13px}
+.vz .lb{font-weight:700;font-size:15px}
+.vz .dl{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.vz .tk{font-size:11.5px;opacity:.78;font-variant-numeric:tabular-nums}
+.vz .gr{fill:none;stroke:var(--line);stroke-width:1}
+.vz .pb{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;opacity:.65}
+.vz .pa{fill:var(--ink);fill-opacity:.16;stroke:var(--ink);stroke-width:1.8;opacity:.9}
+.vz .dot0{fill:var(--bg);stroke-width:2.5}
+.vz .trk2{stroke:var(--line);stroke-width:8;stroke-linecap:round}
+.vz .zl{stroke:var(--ink);stroke-width:1.5;opacity:.55}
+.vz .now{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4;opacity:.7}
+.rad{max-width:560px;margin:0 auto}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:14px;margin-top:6px}
+.lg span::before{content:"";display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:4px;border-top:2px dashed currentColor}
+.lg span.l1::before{height:10px;border:2px solid currentColor;background:color-mix(in srgb,currentColor 12%,transparent);vertical-align:-1px}
+.curve{margin-top:20px}
+#tcurve{cursor:pointer;touch-action:pan-y}
+.mixl{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+#mix{direction:rtl}
+#sp{container-type:inline-size}
+@container (min-width:600px){.sgrid{columns:2;column-gap:26px}.sgrid .row{break-inside:avoid;grid-template-columns:7.6em minmax(0,1fr) 5.4em;font-size:14px}.sgrid .row .n{font-size:13px}}
 footer{border-top:1px solid var(--line)}
 .lang{float:right;margin:0 0 12px 16px;min-height:44px;min-width:7.5em;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .lang:hover{background:var(--card)}
@@ -104,35 +124,28 @@ footer{border-top:1px solid var(--line)}
 <section class="band hero"><div class="in">
 <button type="button" class="lang" id="lang" lang="zh-Hans">中文</button>
 <h1 data-i18n="hero.title">Smell and taste lift each other along the pairings cooks already use</h1>
-<p class="lede" data-i18n="hero.lede">Pick two foods. The charts show each food's own five basic tastes and fifteen smell families, then the bars show how much each sense pushes on the other once they are mixed. Pairs that often meet in recipes push hardest.</p>
+<p class="lede" data-i18n="hero.lede">Pick two foods. The charts show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
 <div class="ctl">
-<div><label for="fa" data-i18n="ctl.foodA">Food A</label><select id="fa"></select></div>
-<div><label for="fb" data-i18n="ctl.foodB">Food B</label><select id="fb"></select></div>
-<div><label for="mix"><span data-i18n="ctl.share">Share of food A:</span> <span class="val" id="mixv"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
-<div><label for="str"><span data-i18n="ctl.strength">Effect strength:</span> <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
+<div><label for="fa" data-i18n="ctl.foodA">Food A</label><div class="pick"><input type="search" id="qa" class="fq" autocomplete="off"><select id="fa"></select></div></div>
+<div><label for="fb" data-i18n="ctl.foodB">Food B</label><div class="pick"><input type="search" id="qb" class="fq" autocomplete="off"><select id="fb"></select></div></div>
+<div><label for="mix" class="mixl"><span id="mixa"></span><span id="mixb"></span></label><input id="mix" type="range" min="0" max="100" step="5" value="50"></div>
 </div>
 <div class="pre"><button type="button" id="swap" data-i18n="ctl.swap">Swap A and B</button><span id="pre" style="display:contents"></span></div>
-<h3 class="sub" data-i18n="single.title">Each food on its own</h3>
-<p class="unit" data-i18n="single.lede">Each food's own five tastes and fifteen smell families, before they are mixed. Rings mark the same scale as the bars below; distance from the centre follows the square root, so small values stay visible.</p>
-<div class="key leg"><span style="--c:var(--a)" id="la"></span><span class="dash" style="--c:var(--b)" id="lb"></span></div>
 <div class="panels">
-<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><div id="tr"></div></div>
-<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><div id="sr"></div></div>
-</div>
-<h3 class="sub" data-i18n="combine.title">How they combine</h3>
-<p class="unit" data-i18n="combine.lede">Mixed at the share you set, then each sense pushes on the other.</p>
-<div class="panels">
-<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><p class="unit" data-i18n="panel.tasteUnit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
-<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
+<div class="panel"><div class="phead"><h3 data-i18n="panel.taste">Taste</h3><div class="tabs" id="tviews" role="group"><button type="button" data-v="radar" data-i18n="view.rank">Radar</button><button type="button" data-v="arrow" data-i18n="view.arrow">Before and after</button><button type="button" data-v="bars" data-i18n="view.bars">Where it comes from</button></div></div><div id="tp"></div></div>
+<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10. Sorted by how much each family changes.</p><div id="sp"></div></div>
 </div>
 <div class="key"><span style="--c:var(--base)" data-i18n="key.base">Mix before any interaction</span><span style="--c:var(--a)" id="ka" data-i18n="key.shiftA">Shift caused by food A</span><span style="--c:var(--b)" id="kb" data-i18n="key.shiftB">Shift caused by food B</span></div>
 <p class="read" id="read" aria-live="polite"></p>
-<p class="how"><button type="button" id="gohow" data-i18n="read.how">How does this work?</button></p>
+<details class="fold" id="curvefold"><summary data-i18n="read.how">How does this work?</summary>
+<div class="panel curve"><h3 data-i18n="curve.title">How the five tastes shift as the share changes</h3><p class="unit" data-i18n="curve.note">Each line is how much smell changes one taste, at every share of food A. Above zero the smell lifts that taste, below zero it holds it back. The dots mark the current share; click or drag on the chart to change it.</p><div id="tcurve"></div></div>
+<p class="how"><button type="button" id="gohow" data-i18n="fold.how">How the model works</button></p>
+</details>
 </div></section>
 
 <section class="band"><div class="in">
-<h2 data-i18n="how.title">Each sense nudges the other along familiar pairings</h2>
-<details class="fold" id="howfold"><summary data-i18n="fold.how">Show how the model works</summary>
+<h2 data-i18n="details.title">How it works and what it rests on</h2>
+<details class="fold" id="howfold"><summary data-i18n="fold.how">How the model works</summary>
 <div class="steps">
 <div><h3 data-i18n="how.step1.title">1. Describe each food</h3><p data-i18n="how.step1.text">Taste comes from measured sugars, salt, acids, free glutamate and bitter compounds, each divided by its detection threshold. Smell comes from the aroma molecules listed for that food, each weighted by how potent it is and how specific it is to few foods, then sorted into 15 families.</p></div>
 <div><h3 data-i18n="how.step2.title">2. Learn which pairs belong</h3><p data-i18n="how.step2.text">Across 56,209 recipes, we count how often each smell family meets each taste beyond chance (positive pointwise mutual information). Caramel and vanilla smells meet sweetness, citrus meets sourness, meaty and sulfurous smells meet umami.</p></div>
@@ -144,28 +157,22 @@ footer{border-top:1px solid var(--line)}
 <p class="small" data-i18n="how.matrixNote">Darker means the smell family and the taste meet more often in recipes than chance predicts. Blank means no more than chance.</p>
 <div class="scroll"><table class="hm" id="hm"></table></div>
 </details>
-</div></section>
-
-<section class="band" style="background:var(--line)"><div class="in">
-<h2 data-i18n="fit.title">The fitted strengths rest on about 20 measured effects</h2>
+<details class="fold" id="fitfold"><summary data-i18n="fold.effects">Measured effects</summary>
 <div class="figs">
 <div class="fig hl"><b id="gv"></b><span data-i18n-html="fit.g">g, smell to taste. Fitted on <span id="gn"></span> measured effects, error <span id="ge"></span> in relative change (<span id="gl"></span> when each effect is left out and predicted).</span></div>
 <div class="fig hl"><b id="hv"></b><span data-i18n-html="fit.h">h, taste to smell, for sugar. Fitted on <span id="hn"></span> measured effects, error <span id="he"></span> (<span id="hl"></span> left out). Salt and MSG use the same strength on meaty smells only, and acid on fruity smells only.</span></div>
 <div class="fig"><b id="dv"></b><span data-i18n="fit.dir">Direction checks right, none of them used in the fit.</span><details class="fold mini"><summary data-i18n="fold.dirMiss">Why some checks miss</summary><span data-i18n="fit.dirMiss">Most misses involve a smell that lowers sweetness although recipes pair it with sweet foods. Chocolate's smell raises its sourness, but the sweetness it borrows holds sourness back. Herb extracts raise saltiness in one study, but recipes do not pair herbal smells with salt. Sugar lowers green and sharp citrus notes in fruit drinks, but in the model a taste can only lift a smell. Acid lowers a banana-like note in kiwifruit and lifts its lemon note, but the model lets acid lift only fruity smells. Miracle fruit makes lemon and vinegar sweeter and less sour and their flavour falls, but in the model sugar lifts citrus smells. Citral lowers saltiness, but borrowed sweetness no longer holds saltiness back, so the model cannot lower it.</span></details></div>
 </div>
 <p class="small" id="cleanp"></p>
-<details class="fold"><summary data-i18n="fold.fit">Show the studies and every check</summary>
+<details class="fold"><summary data-i18n="fold.fit">The studies and every check</summary>
 <p class="small" data-i18n-html="fit.before">The first version, with no suppression and a symmetric taste to smell term, had error <span id="og"></span> for g, <span id="oh"></span> for h, and got <span id="od"></span> direction checks right.</p>
 <h3 data-i18n="fit.measuredTitle">Measured effects used in the fit, and those held out to test it</h3>
 <div class="scroll"><table class="t stack" id="ft"></table></div>
 <h3 data-i18n="fit.dirTitle">Direction checks, not fitted</h3>
 <div class="scroll"><table class="t stack" id="dt"></table></div>
 </details>
-</div></section>
-
-<section class="band"><div class="in">
-<h2 data-i18n="caveats.title">Read the numbers as a sketch, not a prediction</h2>
-<details class="fold"><summary data-i18n="fold.caveats">Show the caveats</summary>
+</details>
+<details class="fold"><summary data-i18n="fold.caveats">Caveats</summary>
 <ul>
 <li data-i18n="caveats.1">Measured effect sizes are still few, 18 fitted and 50 held out, and several studies did not report the sugar or salt level, so we assumed it. Effect sizes come from abstracts, theses and summaries, and we converted some rating changes to percentages ourselves. Some studies did not name their odor, so we picked the closest smell family.</li>
 <li data-i18n-html="caveats.2">About 75 percent of molecule to food links use an imputed odor threshold (cross validated R2 <span id="cv"></span>), because only 155 aroma molecules have a measured one.</li>
@@ -177,6 +184,7 @@ footer{border-top:1px solid var(--line)}
 <li data-i18n="caveats.8">Sourness meets many smell families in recipes, because vinegar, citrus and wine show up everywhere. We let only citrus smells borrow sourness, which is a judgement, not a fitted result.</li>
 <li data-i18n="caveats.10">Salt and MSG are assumed to lift meaty aroma as strongly as sugar lifts the smells it pairs with, and acid to lift fruity aroma half as strongly. The studies show the direction, not the size. Sugar lifts each paired smell by the same amount, because Green and colleagues found that pairing decides whether sugar lifts a smell, not how much.</li>
 <li data-i18n="caveats.9">About three quarters of the recipes are North American, so "familiar" means familiar to that cuisine.</li>
+<li data-i18n="caveats.cap">A smell raises a taste by at most 67 percent, and a taste raises a smell by at most 200 percent, the largest rises in the studies the strengths were fitted on. So a sense only strengthens what a food already has: coffee gets no umami from its smell.</li>
 </ul>
 </details>
 <details class="fold"><summary data-i18n="sources.title">Sources</summary>
@@ -199,11 +207,17 @@ footer{border-top:1px solid var(--line)}
   "title": "Smell and taste mixer",
   "lang.switch": "中文",
   "hero.title": "Smell and taste lift each other along the pairings cooks already use",
-  "hero.lede": "Pick two foods. The charts show each food's own five basic tastes and fifteen smell families, then the bars show how much each sense pushes on the other once they are mixed. Pairs that often meet in recipes push hardest.",
+  "hero.lede": "Pick two foods. The charts show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.",
   "ctl.foodA": "Food A",
   "ctl.foodB": "Food B",
   "ctl.share": "Share of food A:",
   "ctl.strength": "Effect strength:",
+  "view.rank": "Radar",
+  "ctl.search": "Search",
+  "smell.same": "{n} smell families that don't change",
+  "pie.own": "The food's own taste",
+  "pie.by": "Added by the smell of {food}",
+  "caveats.cap": "A smell raises a taste by at most 67 percent, and a taste raises a smell by at most 200 percent, the largest rises in the studies the strengths were fitted on. So a sense only strengthens what a food already has: coffee gets no umami from its smell.",
   "ctl.percent": "{n} percent",
   "ctl.fitted": "fitted",
   "ctl.timesFitted": "{k} times fitted",
@@ -211,7 +225,7 @@ footer{border-top:1px solid var(--line)}
   "panel.taste": "Taste",
   "panel.tasteUnit": "log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.",
   "panel.smell": "Smell",
-  "panel.smellUnit": "Potency weighted, scaled so the strongest 1 percent of foods score 10.",
+  "panel.smellUnit": "Potency weighted, scaled so the strongest 1 percent of foods score 10. Sorted by how much each family changes.",
   "key.base": "Mix before any interaction",
   "key.shiftA": "Shift caused by food A",
   "key.shiftB": "Shift caused by food B",
@@ -240,9 +254,11 @@ footer{border-top:1px solid var(--line)}
   "fit.dir": "Direction checks right, none of them used in the fit.",
   "fit.dirMiss": "Most misses involve a smell that lowers sweetness although recipes pair it with sweet foods. Chocolate's smell raises its sourness, but the sweetness it borrows holds sourness back. Herb extracts raise saltiness in one study, but recipes do not pair herbal smells with salt. Sugar lowers green and sharp citrus notes in fruit drinks, but in the model a taste can only lift a smell. Acid lowers a banana-like note in kiwifruit and lifts its lemon note, but the model lets acid lift only fruity smells. Miracle fruit makes lemon and vinegar sweeter and less sour and their flavour falls, but in the model sugar lifts citrus smells. Citral lowers saltiness, but borrowed sweetness no longer holds saltiness back, so the model cannot lower it.",
   "fold.dirMiss": "Why some checks miss",
-  "fold.how": "Show how the model works",
-  "fold.fit": "Show the studies and every check",
-  "fold.caveats": "Show the caveats",
+  "fold.how": "How the model works",
+  "fold.fit": "The studies and every check",
+  "fold.effects": "Measured effects",
+  "details.title": "How it works and what it rests on",
+  "fold.caveats": "Caveats",
   "fit.dirCount": "{ok} of {n}",
   "fit.measuredTitle": "Measured effects used in the fit, and those held out to test it",
   "fit.dirTitle": "Direction checks, not fitted",
@@ -525,23 +541,31 @@ footer{border-top:1px solid var(--line)}
   "molecule.5283345": "trans-2-Decenal",
   "read.how": "How does this work?",
   "ctl.swap": "Swap A and B",
+  "view.radar": "Radar",
+  "view.arrow": "Before and after",
+  "view.bars": "Where it comes from",
+  "radar.before": "Before interaction",
+  "radar.after": "After interaction",
+  "arrow.split": "{a} {da} · {b} {db}",
+  "curve.title": "How the five tastes shift as the share changes",
+  "curve.note": "Each line is how much smell changes one taste, at every share of food A. Above zero the smell lifts that taste, below zero it holds it back. The dots mark the current share; click or drag on the chart to change it.",
+  "curve.x": "Share of {a}",
+  "curve.now": "now {n}",
   "molecule.1068": "Dimethyl sulfide",
   "molecule.440917": "D-Limonene",
-  "molecule.22201": "2,3-Dimethylpyrazine",
-  "single.title": "Each food on its own",
-  "single.lede": "Each food's own five tastes and fifteen smell families, before they are mixed. Rings mark the same scale as the bars below; distance from the centre follows the square root, so small values stay visible.",
-  "combine.title": "How they combine",
-  "combine.lede": "Mixed at the share you set, then each sense pushes on the other.",
-  "radar.foodA": "Food A: {food}",
-  "radar.foodB": "Food B: {food}",
-  "radar.aria": "{food}: {values}.",
-  "radar.sep": ", "
+  "molecule.22201": "2,3-Dimethylpyrazine"
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
+  "view.rank": "雷达图",
+  "ctl.search": "搜索",
+  "smell.same": "{n} 种没有变化的气味",
+  "pie.own": "食物本身的味道",
+  "pie.by": "{food}的气味加上的",
+  "caveats.cap": "气味最多让一种味道增强 67%，味道最多让一种气味增强 200%，这是拟合强度所用研究里测到的最大增幅。所以一种感觉只会加强食物本来就有的东西，比如咖啡的气味不会给它加出鲜味。",
   "lang.switch": "English",
   "hero.title": "沿着厨师常用的搭配，嗅觉与味觉相互增强",
-  "hero.lede": "选择两种食物。图表先显示每种食物自身的五种基本味和十五个气味家族，条形图再显示混合后每种感觉对另一种感觉的推动有多大。在食谱中经常同时出现的组合，推动作用最强。",
+  "hero.lede": "选择两种食物。图表显示每种食物的五种基本味和十五个气味家族，以及每种感觉对另一种感觉的推动有多大。在食谱中经常同时出现的组合，推动作用最强。",
   "ctl.foodA": "食物 A",
   "ctl.foodB": "食物 B",
   "ctl.share": "食物 A 占比：",
@@ -553,7 +577,7 @@ footer{border-top:1px solid var(--line)}
   "panel.taste": "味觉",
   "panel.tasteUnit": "log2(1 + 浓度 / 检测阈值)。1 表示恰好达到阈值，3 约为阈值的 7 倍。",
   "panel.smell": "嗅觉",
-  "panel.smellUnit": "按气味效力加权，并缩放到最强的 1% 食物得分为 10。",
+  "panel.smellUnit": "按气味效力加权，并缩放到最强的 1% 食物得分为 10。按变化量从大到小排列。",
   "key.base": "相互作用之前的混合",
   "key.shiftA": "由食物 A 引起的变化",
   "key.shiftB": "由食物 B 引起的变化",
@@ -582,9 +606,11 @@ footer{border-top:1px solid var(--line)}
   "fit.dir": "方向检验正确，这些检验都没有用于拟合。",
   "fit.dirMiss": "大多数不符的情况是：某种气味在食谱中常与甜食搭配，却在实验中降低了甜度。巧克力的气味会增强它的酸味，但它借来的甜味压低了酸味。有一项研究发现香草提取物会增强咸味，但食谱中香草类气味并不与盐搭配。糖会降低果味饮料中的青草香和尖锐的柑橘味，但在模型中味道只能增强气味。酸会降低猕猴桃中类似香蕉的气味并增强其中的柠檬味，但模型只让酸增强果香。神秘果让柠檬和醋变甜、变得不那么酸，它们的风味随之减弱，但在模型中糖会增强柑橘香。柠檬醛会降低咸味，但借来的甜味已不再压低咸味，所以模型无法让咸味下降。",
   "fold.dirMiss": "为什么有些检验不符",
-  "fold.how": "展开模型原理",
-  "fold.fit": "展开研究和每项检验",
-  "fold.caveats": "展开注意事项",
+  "fold.how": "模型原理",
+  "fold.fit": "研究和每项检验",
+  "fold.effects": "实测效应",
+  "details.title": "原理与依据",
+  "fold.caveats": "注意事项",
   "fit.dirCount": "{ok}/{n}",
   "fit.measuredTitle": "用于拟合的实测效应，以及留出用于检验的效应",
   "fit.dirTitle": "方向检验（未用于拟合）",
@@ -867,17 +893,19 @@ footer{border-top:1px solid var(--line)}
   "molecule.5283345": "反式-2-癸烯醛",
   "read.how": "这是怎么算出来的？",
   "ctl.swap": "交换 A 和 B",
+  "view.radar": "雷达图",
+  "view.arrow": "前后对比",
+  "view.bars": "味道来源",
+  "radar.before": "相互作用之前",
+  "radar.after": "相互作用之后",
+  "arrow.split": "{a} {da} · {b} {db}",
+  "curve.title": "五种味觉随配比的变化",
+  "curve.note": "每条线表示在食物 A 的不同占比下，气味让这种味道改变了多少。零线以上表示被增强，以下表示被压低。圆点标出当前占比，点击或拖动图表可以改变占比。",
+  "curve.x": "{a}的占比",
+  "curve.now": "当前 {n}",
   "molecule.1068": "二甲基硫醚",
   "molecule.440917": "D-柠檬烯",
-  "molecule.22201": "2,3-二甲基吡嗪",
-  "single.title": "单独看每种食物",
-  "single.lede": "每种食物混合之前自身的五种基本味和十五个气味家族。圆环标出的刻度与下方条形图相同；离中心的距离按平方根计算，让较小的数值也看得清。",
-  "combine.title": "两者如何结合",
-  "combine.lede": "按你设定的比例混合，然后每种感觉推动另一种感觉。",
-  "radar.foodA": "食物 A：{food}",
-  "radar.foodB": "食物 B：{food}",
-  "radar.aria": "{food}：{values}。",
-  "radar.sep": "，"
+  "molecule.22201": "2,3-二甲基吡嗪"
  }
 }
 </script>
@@ -919,18 +947,28 @@ const t=k=>I[lang][k]??I.en[k]??k;
 const tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m);
 const tOr=(k,fb)=>has(k)?t(k):fb;  // translated text, or fb when the key is unknown
 const food=id=>t('food.'+id);
-let TL,SL,RL;  // taste and smell labels, and short smell words for the radar, in the chosen language, set by applyLang()
+let TL,SL;  // taste and smell labels in the chosen language, set by applyLang()
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(F.map(f=>[f.id,f]));
-function fillSelects(){
-  const va=$('fa').value,vb=$('fb').value;
-  const sorted=[...F].sort((a,b)=>food(a.id).localeCompare(food(b.id),lang==='zh'?'zh-Hans':undefined));
-  const opts=sorted.map(f=>'<option value="'+esc(f.id)+'">'+esc(food(f.id))+'</option>').join('');
-  $('fa').innerHTML=opts;$('fb').innerHTML=opts;
-  if(va)$('fa').value=va;if(vb)$('fb').value=vb;
+// Food pickers: typing in the small box narrows the list beside it, so nobody scrolls 147 foods
+const FQ={fa:'qa',fb:'qb'};let SORTED=[];
+const fMatch=(f,q)=>!q||food(f.id).toLowerCase().includes(q)||String(I.en['food.'+f.id]||'').toLowerCase().includes(q)||f.id.replace(/_/g,' ').includes(q);
+function fillOne(id){
+  const sel=$(id),cur=sel.value,q=$(FQ[id]).value.trim().toLowerCase();
+  const pre=f=>[food(f.id),String(I.en['food.'+f.id]||'')].some(x=>x.toLowerCase().startsWith(q))?0:1;
+  let list=SORTED.filter(f=>fMatch(f,q));if(q)list.sort((a,b)=>pre(a)-pre(b));
+  if(!list.length&&cur)list=[byId[cur]];
+  sel.innerHTML=list.map(f=>'<option value="'+esc(f.id)+'">'+esc(food(f.id))+'</option>').join('');
+  if(cur&&list.some(f=>f.id===cur))sel.value=cur;
+  return sel.value!==cur;
 }
+function fillSelects(){
+  SORTED=[...F].sort((a,b)=>food(a.id).localeCompare(food(b.id),lang==='zh'?'zh-Hans':undefined));
+  ['fa','fb'].forEach(id=>{const q=$(FQ[id]);q.placeholder=t('ctl.search');q.setAttribute('aria-label',t('ctl.search')+' '+t(id==='fa'?'ctl.foodA':'ctl.foodB'));fillOne(id)});
+}
+const clearQ=()=>['fa','fb'].forEach(id=>{$(FQ[id]).value='';fillOne(id)});
 const PRE=[['soy_sauce','garlic'],['vanilla','milk'],['strawberry','yogurt'],['lemon','honey'],['soy_sauce','garlic'],['coffee','cocoa'],['tomato','basil'],['beef','mushroom']].filter((p,i,a)=>a.findIndex(q=>q+''===p+'')===i);
 const presets=PRE.filter(p=>byId[p[0]]&&byId[p[1]]);
 function fillPresets(){
@@ -941,6 +979,13 @@ const fmt=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
 const ct=s=>T.map((_,k)=>S.reduce((a,_,j)=>a+E[j][k]*s[j],0));
 const cs=t=>S.map((_,j)=>T.reduce((a,_,k)=>a+H[j][k]*t[k],0));
 const sc=(v,w)=>v.map(x=>x*w);
+// A sense can only strengthen what the food already has: no taste or smell family is lifted
+// by more than the largest relative lift in the studies the strengths were fitted on.
+// Without this, a smell would add umami to coffee, which has none, and sugar would add
+// vanilla smell to raisins. Both foods' shifts shrink by the same factor, so the split stays.
+const maxFit=d=>Math.max(...M.fit_rows.filter(r=>r.use==='fit'&&r.direction===d&&typeof r.observed==='number').map(r=>r.observed));
+const CAPT=maxFit('odor_to_taste'),CAPS=maxFit('taste_to_odor');
+const cap=(base,a,b,c)=>{const f=base.map((v,i)=>{const d=a[i]+b[i];return d>c*v?c*v/d:1});return [a.map((x,i)=>x*f[i]),b.map((x,i)=>x*f[i])]};
 // A shift can be negative (a smell holding a taste back). The kept part of the base
 // is solid, the part taken away is hatched in the colour of the food that took it.
 // Each panel keeps one bar scale, so bars do not rescale as foods or sliders change.
@@ -948,62 +993,119 @@ const sc=(v,w)=>v.map(x=>x*w);
 function rows(names,base,da,db,fix){
   const tot=base.map((b,i)=>Math.max(0,b+da[i]+db[i]));
   const need=Math.max(...base.map((b,i)=>b+Math.max(0,da[i])+Math.max(0,db[i])));
-  const mx=need<=fix?fix:Math.ceil(need/5)*5;
+  const mx=fix?(need<=fix?fix:Math.ceil(need/5)*5):niceCeil(need);
   return names.map((n,i)=>{
     const p=x=>(100*Math.max(0,x)/mx).toFixed(2)+'%';
     const na=Math.min(0,da[i]),nb=Math.min(0,db[i]);
     const kept=Math.max(0,base[i]+na+nb),cutA=Math.min(-na,base[i]),cutB=Math.min(-nb,base[i]-cutA);
     return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+tf('row.aria',{name:esc(n),from:fmt(base[i]),to:fmt(tot[i])})+'"><i class="sb" style="width:'+p(kept)+'"></i><i class="ca" style="width:'+p(cutA)+'"></i><i class="cb" style="width:'+p(cutB)+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
-  }).join('');
+  });
 }
-// One radar per sense, food A solid and food B dashed, on fixed rings, so shapes
-// never rescale as foods change. Values are on the same scale as the bars, but the
-// radius follows the square root of the value: most smell values are small next to
-// a food's one or two strongest families, and would otherwise sit in the centre.
-// A value past the outer ring stops at the rim, with its number written inside.
-function drawRadar(el,labels,A,B,key,mx,rings,R,padX,maxW){
-  const n=labels.length,W=2*(R+padX),Hh=2*R+60,cx=W/2,cy=R+30,va=A[key],vb=B[key];
-  const ang=i=>-Math.PI/2+2*Math.PI*i/n,f=x=>x.toFixed(1);
-  const rad=v=>R*Math.sqrt(Math.min(Math.max(v,0),mx)/mx);
-  const pt=(i,v,r=rad(v))=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
-  const poly=vs=>vs.map((v,i)=>pt(i,v).map(f).join(',')).join(' ');
-  let g='';
-  rings.forEach(r=>{
-    g+='<polygon class="ring" points="'+poly(labels.map(()=>r))+'"/>';
-    const m=Math.PI/n,d=rad(r)*Math.cos(m)-7;  // tick sits just inside the ring, between the first two axes
-    g+='<text class="tick" text-anchor="middle" x="'+f(cx+Math.cos(ang(0)+m)*d)+'" y="'+f(cy+Math.sin(ang(0)+m)*d+3)+'">'+r+'</text>';
+// ---- Taste views: radar, before-and-after arrows, or the stacked bars ----
+const TV=['radar','arrow','bars'];
+let tv='radar';try{const v=localStorage.getItem('st-tview');if(TV.includes(v))tv=v}catch(e){}
+const tcol=i=>'var(--t-'+T[i]+')';
+const dfmt=x=>{const v=Math.abs(x)<0.05?0:x;return (v>0?'+':'')+v.toFixed(1)};
+const n1=x=>x.toFixed(1);
+const nice=v=>String(+v.toFixed(2));
+// smallest round number at or above x, so a chart's scale follows its values
+const niceCeil=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x));return [1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*e>=x-1e-9)*e};
+const niceRing=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x));return [1,1.2,1.6,2,2.4,3,4,5,6,8,10].find(v=>v*e>=x-1e-9)*e};
+function head(i,x,y,ux,uy,sz){ // arrowhead with its tip at x,y, pointing along ux,uy
+  const L=sz*1.8,bx=x-ux*L,by=y-uy*L,px=-uy*sz,py=ux*sz;
+  return '<polygon points="'+[x,y,bx+px,by+py,bx-px,by-py].map(v=>v.toFixed(1)).join(',')+'" style="fill:'+tcol(i)+'"/>';
+}
+function tasteView(t0,da,db,A,B){
+  const t1=t0.map((b,i)=>Math.max(0,b+da[i]+db[i]));
+  const mx=niceRing(Math.max(...t0,...t1));
+  if(tv==='bars')return pies(t0,t1,da,db,mx,A,B);
+  const aria=esc(TL.map((n,i)=>tf('row.aria',{name:n,from:fmt(t0[i]),to:fmt(t1[i])})).join('; '));
+  return tv==='radar'?radar(t0,t1,mx,aria):arrows(t0,t1,da,db,mx,A,B,aria);
+}
+// Simple radar: one pentagon frame, each taste a fixed corner, the filled shape is the taste profile
+const RD={W:440,H:320,cx:220,cy:168,R:118};
+const rAng=i=>-Math.PI/2+i*2*Math.PI/5;
+const rPt=(i,v,mx)=>{const r=RD.R*Math.max(0,Math.min(v,mx))/mx;return [RD.cx+r*Math.cos(rAng(i)),RD.cy+r*Math.sin(rAng(i))]};
+const rPoly=(v,mx)=>v.map((x,i)=>rPt(i,x,mx).map(c=>c.toFixed(1)).join(',')).join(' ');
+function rFrame(mx){return '<polygon class="gr" style="stroke-width:1.5" points="'+rPoly(T.map(()=>mx),mx)+'"/>'+T.map((_,i)=>{const [x,y]=rPt(i,mx,mx);return '<line class="gr" x1="'+RD.cx+'" y1="'+RD.cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>'}).join('')}
+function rLabels(txt){
+  let s='';
+  T.forEach((_,i)=>{
+    const c=Math.cos(rAng(i)),sn=Math.sin(rAng(i)),lx=RD.cx+(RD.R+16)*c,ly=RD.cy+(RD.R+16)*sn;
+    const anc=c>0.3?'start':c<-0.3?'end':'middle',ty=sn<-0.5?ly-20:sn>0.5?ly+8:ly-4;
+    s+='<text class="lb" text-anchor="'+anc+'" x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" style="fill:'+tcol(i)+'">'+esc(TL[i])+'</text>';
+    s+='<text class="dl" text-anchor="'+anc+'" x="'+lx.toFixed(1)+'" y="'+(ty+18).toFixed(1)+'" style="fill:'+tcol(i)+'">'+txt(i)+'</text>';
   });
-  labels.forEach((l,i)=>{
-    const [x,y]=pt(i,mx),c=Math.cos(ang(i)),sn=Math.sin(ang(i));
-    g+='<line class="ax" x1="'+f(cx)+'" y1="'+f(cy)+'" x2="'+f(x)+'" y2="'+f(y)+'"/>';
-    const lx=cx+c*(R+8),ly=cy+sn*(R+8)+(sn<-0.5?-2:sn>0.5?12:4);
-    g+='<text x="'+f(lx)+'" y="'+f(ly)+'" text-anchor="'+(Math.abs(c)<0.2?'middle':c>0?'start':'end')+'">'+esc(l)+'</text>';
-  });
-  g+='<polygon class="pb" points="'+poly(vb)+'"/><polygon class="pa" points="'+poly(va)+'"/>';
-  const dots=(vs,F,cl)=>vs.map((v,i)=>{const [x,y]=pt(i,v);return '<circle class="'+cl+'" cx="'+f(x)+'" cy="'+f(y)+'" r="3"><title>'+esc(food(F.id)+' · '+labels[i]+': '+fmt(v))+'</title></circle>'}).join('');
-  g+=dots(vb,B,'db')+dots(va,A,'da');
-  // numbers for values past the rim: food A nearer the rim, food B further in
-  [[va,'ta',14],[vb,'tb',28]].forEach(([vs,cl,d])=>vs.forEach((v,i)=>{if(v>mx){const [x,y]=pt(i,0,R-d);g+='<text class="clip '+cl+'" text-anchor="middle" x="'+f(x)+'" y="'+f(y+4)+'">'+fmt(v)+'</text>'}}));
-  const vals=vs=>labels.map((l,i)=>l+' '+fmt(vs[i])).join(t('radar.sep'));
-  const aria=tf('radar.aria',{food:food(A.id),values:vals(va)})+' '+tf('radar.aria',{food:food(B.id),values:vals(vb)});
-  el.innerHTML='<svg class="radar" style="max-width:'+maxW+'px" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="'+esc(aria)+'">'+g+'</svg>';
+  return s;
+}
+const rDots=(v,mx)=>v.map((x,i)=>{const [px,py]=rPt(i,x,mx);return '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4.5" style="fill:'+tcol(i)+'"/>'}).join('');
+const rSvg=(s,lab)=>'<svg class="vz rad" viewBox="0 0 '+RD.W+' '+RD.H+'" role="img" aria-label="'+lab+'">'+s+'</svg>';
+function radar(t0,t1,mx,aria){
+  const s=rFrame(mx)+'<polygon class="pa" points="'+rPoly(t1,mx)+'"/>'+rDots(t1,mx)+rLabels(i=>n1(t1[i]));
+  return rSvg(s,esc(TL.map((n,i)=>n+' '+n1(t1[i])).join('; ')));
+}
+function arrows(t0,t1,da,db,mx,A,B,aria){
+  // Before and after: dashed shape = the mix before smell and taste act on each other, filled shape = what you taste
+  const s=rFrame(mx)+'<polygon class="pa" points="'+rPoly(t1,mx)+'"/>'+'<polygon points="'+rPoly(t0,mx)+'" style="fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 4"/>'+rDots(t1,mx)+rLabels(i=>n1(t0[i])+' → '+n1(t1[i]));
+  return rSvg(s,aria)+'<div class="lg"><span>'+esc(t('radar.before'))+'</span><span class="l1">'+esc(t('radar.after'))+'</span></div>';
+}
+function pies(t0,t1,da,db,mx,A,B){
+  // Where each taste comes from: nested shapes, inner = the food's own taste, then what each food's smell adds
+  const own=t0.map((b,i)=>Math.max(0,b+Math.min(0,da[i])+Math.min(0,db[i]))),withA=own.map((v,i)=>v+Math.max(0,da[i]));
+  let s=rFrame(mx);
+  s+='<polygon points="'+rPoly(t1,mx)+'" style="fill:var(--b)"/>';
+  s+='<polygon points="'+rPoly(withA,mx)+'" style="fill:var(--a)"/>';
+  s+='<polygon points="'+rPoly(own,mx)+'" style="fill:var(--bg)"/><polygon points="'+rPoly(own,mx)+'" style="fill:var(--base);stroke:var(--ink);stroke-width:1"/>';
+  s+=rDots(t1,mx)+rLabels(i=>n1(t1[i]));
+  const lab=esc(TL.map((n,i)=>n+' '+n1(t1[i])+' ('+food(A.id)+' '+dfmt(da[i])+', '+food(B.id)+' '+dfmt(db[i])+')').join('; '));
+  const key='<div class="key"><span style="--c:var(--base)">'+esc(t('pie.own'))+'</span><span style="--c:var(--a)">'+esc(tf('pie.by',{food:food(A.id)}))+'</span><span style="--c:var(--b)">'+esc(tf('pie.by',{food:food(B.id)}))+'</span></div>';
+  return rSvg(s,lab)+key;
+}
+// Change in each taste caused by smell, across every share of food A
+const CW=680,CL=46,CR=118,CT=22,CB=44;
+function drawCurve(A,B,g,w){
+  const Hh=280,pw=CW-CL-CR,ph=Hh-CT-CB,N=20;
+  const D=[];for(let n=0;n<=N;n++){const x=n/N,tb=A.t.map((v,k)=>v*x+B.t[k]*(1-x));D.push(cap(tb,ct(A.s.map((v,j)=>v*x+B.s[j]*(1-x))).map(v=>v*g),tb.map(()=>0),CAPT)[0])}
+  const all=D.flat();let lo=Math.min(0,...all),hi=Math.max(0,...all);
+  if(hi-lo<0.2){hi=Math.max(hi,0.1);lo=Math.min(lo,-0.1)}
+  const st=[0.05,0.1,0.2,0.25,0.5,1,2,2.5,5,10,20,50].find(v=>(hi-lo)/v<=6)||100;
+  lo=Math.floor(lo/st-1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;
+  const X=x=>CL+pw*(1-x),Y=v=>CT+ph*(hi-v)/(hi-lo);  // food A on the left, like the slider
+  let s='';
+  for(let v=lo;v<=hi+st/2;v+=st){const y=Y(v).toFixed(1),z=Math.abs(v)<st/2;s+='<line class="'+(z?'zl':'gr')+'" x1="'+CL+'" y1="'+y+'" x2="'+(CL+pw)+'" y2="'+y+'"/><text class="tk" text-anchor="end" x="'+(CL-6)+'" y="'+(+y+4)+'">'+(z?'0':(v>0?'+':'')+nice(v))+'</text>'}
+  // food A's end on the left, food B's on the right, as on the slider
+  const tick=(x,txt,anc)=>'<text class="tk" text-anchor="'+anc+'" x="'+X(x)+'" y="'+(CT+ph+18)+'">'+esc(txt)+'</text>';
+  s+=tick(1,food(A.id)+' 100%','start')+tick(0.5,'50% · 50%','middle')+tick(0,food(B.id)+' 100%','end');
+  T.forEach((_,k)=>{s+='<polyline fill="none" style="stroke:'+tcol(k)+'" stroke-width="3" stroke-linejoin="round" points="'+D.map((d,n)=>X(n/N).toFixed(1)+','+Y(d[k]).toFixed(1)).join(' ')+'"/>'});
+  const cur=D[Math.round(w*N)],xn=X(w).toFixed(1);
+  s+='<line class="now" x1="'+xn+'" y1="'+(CT-4)+'" x2="'+xn+'" y2="'+(CT+ph)+'"/><text class="tk" text-anchor="middle" x="'+xn+'" y="'+(CT-8)+'">'+esc(tf('curve.now',{n:Math.round(w*100)+'%'}))+'</text>';
+  T.forEach((_,k)=>{s+='<circle cx="'+xn+'" cy="'+Y(cur[k]).toFixed(1)+'" r="5.5" style="fill:'+tcol(k)+';stroke:var(--bg)" stroke-width="2"/>'});
+  const lab=T.map((_,k)=>({k,y:Y(cur[k])+4})).sort((a,b)=>a.y-b.y);
+  for(let j=1;j<lab.length;j++)lab[j].y=Math.max(lab[j].y,lab[j-1].y+17);
+  const over=lab[4].y-(CT+ph+4);if(over>0)lab.forEach(o=>o.y-=over);
+  lab.forEach(o=>{s+='<text class="lb" x="'+(CL+pw+10)+'" y="'+o.y.toFixed(1)+'" style="fill:'+tcol(o.k)+'">'+esc(TL[o.k])+' <tspan class="dl" style="font-size:14px">'+dfmt(cur[o.k])+'</tspan></text>'});
+  const aria=esc(TL.map((n,k)=>n+' '+dfmt(cur[k])).join('; '));
+  $('tcurve').innerHTML='<svg class="vz" viewBox="0 0 '+CW+' '+Hh+'" role="img" aria-label="'+aria+'">'+s+'</svg>';
 }
 function draw(){
   const A=byId[$('fa').value],B=byId[$('fb').value];
-  const w=$('mix').value/100,k=$('str').value/100,g=M.g*k,h=k;
-  $('mixv').textContent=tf('ctl.percent',{n:Math.round(w*100)});
-  $('strv').textContent=k===1?t('ctl.fitted'):tf('ctl.timesFitted',{k:k.toFixed(1)});
+  const w=$('mix').value/100,g=M.g,h=1;  // effect strengths stay at the fitted values
+  $('mixa').textContent=food(A.id)+' '+Math.round(w*100)+'%';$('mixb').textContent=food(B.id)+' '+Math.round(100-w*100)+'%';
   $('ka').textContent=tf('key.shiftBy',{food:food(A.id).toLowerCase()});
   $('kb').textContent=tf('key.shiftBy',{food:food(B.id).toLowerCase()});
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
-  const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
-  $('la').textContent=tf('radar.foodA',{food:food(A.id)});
-  $('lb').textContent=tf('radar.foodB',{food:food(B.id)});
-  drawRadar($('tr'),TL,A,B,'t',10,[1,5,10],90,62,360);
-  drawRadar($('sr'),RL,A,B,'s',15,[1,5,10,15],115,72,480);
-  $('tp').innerHTML=rows(TL,t0,dtA,dtB,10);
-  $('sp').innerHTML=rows(SL,s0,dsA,dsB,15);
+  const [dtA,dtB]=cap(t0,sc(ct(sA),g),sc(ct(sB),g),CAPT),[dsA,dsB]=cap(s0,sc(cs(tA),h),sc(cs(tB),h),CAPS);
+  $('tp').innerHTML=tasteView(t0,dtA,dtB,A,B);
+  drawCurve(A,B,g,w);
+  $('tviews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===tv)));
+  // smell rows sorted by how much each family moves, biggest first; scale fits the largest bar
+  const dS=S.map((_,j)=>dsA[j]+dsB[j]);
+  const ord=S.map((_,j)=>j).sort((a,b)=>Math.abs(dS[b])-Math.abs(dS[a])||s0[b]-s0[a]);
+  const pk=v=>ord.map(j=>v[j]);
+  // families whose shown value does not change are folded away, kept open if the reader opened them
+  const RW=rows(pk(SL),pk(s0),pk(dsA),pk(dsB),0),nCh=ord.filter(j=>Math.abs(dS[j])>=0.05).length,wasOpen=!!$('sfold')?.open;
+  $('sp').innerHTML=(nCh?'<div class="sgrid">'+RW.slice(0,nCh).join('')+'</div>':'')+(nCh<RW.length?'<details class="fold mini" id="sfold"'+(wasOpen?' open':'')+'><summary>'+esc(tf('smell.same',{n:RW.length-nCh}))+'</summary><div class="sgrid">'+RW.slice(nCh).join('')+'</div></details>':'');
   const pa=$('fa').value,pb=$('fb').value;
   $('pre').querySelectorAll('button').forEach(b=>{const p=presets[+b.dataset.i];b.setAttribute('aria-pressed',String((p[0]===pa&&p[1]===pb)||(p[0]===pb&&p[1]===pa)))});
   // readout: biggest relative taste change and biggest smell change, with drivers
@@ -1015,15 +1117,14 @@ function draw(){
   const swho=food(dsA[sj]>=dsB[sj]?A.id:B.id);
   const tdr=T.map((_,i)=>[i,H[sj][i]*t0[i]]).sort((a,b)=>b[1]-a[1])[0][0];
   let html;
-  if(k===0){html=esc(t('read.zero'))}
-  else if(Math.abs(dk)<0.05&&sm<0.05){html=esc(t('read.little'))}
+  if(Math.abs(dk)<0.05&&sm<0.05){html=esc(t('read.little'))}
   else{
     // read.main holds the sentence; read.drivers1/2 is the optional middle part (one or two smell families)
     const drivers=drv.length?tf(drv.length>1?'read.drivers2':'read.drivers1',{smells:esc(drv.map(s=>t('smellword.'+s)).join(t('read.and'))),who:esc(who.toLowerCase())}):'';
     html=tf('read.main',{taste:esc(TL[bk]),move:esc(t(dk<0?'read.down':'read.up')),from:fmt(t0[bk]),to:fmt(t0[bk]+dk),drivers,smell:esc(SL[sj].toLowerCase()),by:esc(TL[tdr].toLowerCase()),swho:esc(swho.toLowerCase())});
   }
   $('read').innerHTML=html;
-  try{localStorage.setItem('st-mix',JSON.stringify([A.id,B.id,$('mix').value,$('str').value]))}catch(e){}
+  try{localStorage.setItem('st-mix',JSON.stringify([A.id,B.id,$('mix').value]))}catch(e){}
 }
 function renderHeatmap(){
   const mx=Math.max(...C.flat());
@@ -1060,16 +1161,20 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
   const b=$('lang');b.textContent=t('lang.switch');b.lang=lang==='zh'?'en':'zh-Hans';
   TL=T.map(x=>t('taste.'+x));SL=S.map(x=>t('smell.'+x));
-  RL=S.map(x=>{const w=t('smellword.'+x);return w.charAt(0).toUpperCase()+w.slice(1)});
   fillSelects();fillPresets();renderHeatmap();renderFit();
 }
 applyLang();
 let st=null;try{st=JSON.parse(localStorage.getItem('st-mix'))}catch(e){}
-if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix').value=st[2];$('str').value=st[3]}
+if(st&&byId[st[0]]&&byId[st[1]]){$('fa').value=st[0];$('fb').value=st[1];$('mix').value=st[2]}
 else{$('fa').value='soy_sauce';$('fb').value='garlic'}
-['fa','fb','mix','str'].forEach(id=>$(id).addEventListener('input',draw));
-$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
-$('swap').addEventListener('click',()=>{const a=$('fa').value;$('fa').value=$('fb').value;$('fb').value=a;$('mix').value=100-$('mix').value;draw()});
+['fa','fb','mix'].forEach(id=>$(id).addEventListener('input',draw));
+['fa','fb'].forEach(id=>$(FQ[id]).addEventListener('input',()=>{if(fillOne(id))draw()}));
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;clearQ();const p=presets[+b.dataset.i];$('fa').value=p[0];$('fb').value=p[1];$('mix').value=50;draw()});
+$('swap').addEventListener('click',()=>{clearQ();const a=$('fa').value;$('fa').value=$('fb').value;$('fb').value=a;$('mix').value=100-$('mix').value;draw()});
+$('tviews').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;tv=b.dataset.v;try{localStorage.setItem('st-tview',tv)}catch(e){}draw()});
+const setShare=e=>{const sv=$('tcurve').querySelector('svg');if(!sv)return;const r=sv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width*CW-CL)/(CW-CL-CR);const v=Math.max(0,Math.min(100,Math.round((1-x)*20)*5));if(+$('mix').value!==v){$('mix').value=v;draw()}};
+$('tcurve').addEventListener('pointerdown',e=>{setShare(e);try{$('tcurve').setPointerCapture(e.pointerId)}catch(_){}});
+$('tcurve').addEventListener('pointermove',e=>{if(e.buttons)setShare(e)});
 $('gohow').addEventListener('click',()=>{const d=$('howfold');d.open=true;d.closest('section').scrollIntoView({behavior:'smooth'})});
 $('lang').addEventListener('click',()=>{
   lang=lang==='zh'?'en':'zh';

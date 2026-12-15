@@ -54,6 +54,15 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 @media(max-width:480px){.panel{padding:12px}.row{grid-template-columns:7em minmax(0,1fr) 5.8em;gap:6px;font-size:14px}.row .n{font-size:13px}}
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px 16px;font-size:14px;margin:12px 0 0}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.sub{font-size:22px;margin:24px 0 2px}
+.leg{margin:4px 0 12px}.leg .dash::before{background:none;border:2px dashed var(--c);width:12px;height:12px}
+.radar{display:block;width:100%;height:auto;margin:6px auto 0;overflow:visible}
+.radar .ring{fill:none;stroke:var(--base);stroke-width:1}.radar .ax{stroke:var(--line);stroke-width:1}
+.radar text{fill:currentColor;font-size:13px}.radar .tick{font-size:10px;opacity:.75}
+.radar .pa{fill:color-mix(in srgb,var(--a) 24%,transparent);stroke:var(--a);stroke-width:2.5;stroke-linejoin:round}
+.radar .pb{fill:color-mix(in srgb,var(--b) 16%,transparent);stroke:var(--b);stroke-width:2.5;stroke-dasharray:6 4;stroke-linejoin:round}
+.radar .da{fill:var(--a)}.radar .db{fill:var(--b)}
+.radar .clip{font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.radar .ta{fill:var(--a)}.radar .tb{fill:var(--b)}
 .read{font-size:18px;margin:16px 0 0;max-width:80ch;min-height:calc(3 * 1.55em)}
 .how{font-size:16px;margin:6px 0 0}
 .how button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;cursor:pointer}
@@ -95,7 +104,7 @@ footer{border-top:1px solid var(--line)}
 <section class="band hero"><div class="in">
 <button type="button" class="lang" id="lang" lang="zh-Hans">中文</button>
 <h1 data-i18n="hero.title">Smell and taste lift each other along the pairings cooks already use</h1>
-<p class="lede" data-i18n="hero.lede">Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.</p>
+<p class="lede" data-i18n="hero.lede">Pick two foods. The charts show each food's own five basic tastes and fifteen smell families, then the bars show how much each sense pushes on the other once they are mixed. Pairs that often meet in recipes push hardest.</p>
 <div class="ctl">
 <div><label for="fa" data-i18n="ctl.foodA">Food A</label><select id="fa"></select></div>
 <div><label for="fb" data-i18n="ctl.foodB">Food B</label><select id="fb"></select></div>
@@ -103,6 +112,15 @@ footer{border-top:1px solid var(--line)}
 <div><label for="str"><span data-i18n="ctl.strength">Effect strength:</span> <span class="val" id="strv"></span></label><input id="str" type="range" min="0" max="200" step="10" value="100"></div>
 </div>
 <div class="pre"><button type="button" id="swap" data-i18n="ctl.swap">Swap A and B</button><span id="pre" style="display:contents"></span></div>
+<h3 class="sub" data-i18n="single.title">Each food on its own</h3>
+<p class="unit" data-i18n="single.lede">Each food's own five tastes and fifteen smell families, before they are mixed. Rings mark the same scale as the bars below; distance from the centre follows the square root, so small values stay visible.</p>
+<div class="key leg"><span style="--c:var(--a)" id="la"></span><span class="dash" style="--c:var(--b)" id="lb"></span></div>
+<div class="panels">
+<div class="panel"><h3 data-i18n="panel.taste">Taste</h3><div id="tr"></div></div>
+<div class="panel"><h3 data-i18n="panel.smell">Smell</h3><div id="sr"></div></div>
+</div>
+<h3 class="sub" data-i18n="combine.title">How they combine</h3>
+<p class="unit" data-i18n="combine.lede">Mixed at the share you set, then each sense pushes on the other.</p>
 <div class="panels">
 <div class="panel"><h3 data-i18n="panel.taste">Taste</h3><p class="unit" data-i18n="panel.tasteUnit">log2(1 + concentration / detection threshold). 1 is at threshold, 3 is about 7 times threshold.</p><div id="tp"></div></div>
 <div class="panel"><h3 data-i18n="panel.smell">Smell</h3><p class="unit" data-i18n="panel.smellUnit">Potency weighted, scaled so the strongest 1 percent of foods score 10.</p><div id="sp"></div></div>
@@ -214,7 +232,7 @@ const t=k=>I[lang][k]??I.en[k]??k;
 const tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m);
 const tOr=(k,fb)=>has(k)?t(k):fb;  // translated text, or fb when the key is unknown
 const food=id=>t('food.'+id);
-let TL,SL;  // taste and smell labels in the chosen language, set by applyLang()
+let TL,SL,RL;  // taste and smell labels, and short smell words for the radar, in the chosen language, set by applyLang()
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -251,6 +269,38 @@ function rows(names,base,da,db,fix){
     return '<div class="row"><span class="nm">'+esc(n)+'</span><div class="trk" role="img" aria-label="'+tf('row.aria',{name:esc(n),from:fmt(base[i]),to:fmt(tot[i])})+'"><i class="sb" style="width:'+p(kept)+'"></i><i class="ca" style="width:'+p(cutA)+'"></i><i class="cb" style="width:'+p(cutB)+'"></i><i class="sa" style="width:'+p(da[i])+'"></i><i class="sbb" style="width:'+p(db[i])+'"></i></div><span class="n">'+fmt(base[i])+' → '+fmt(tot[i])+'</span></div>';
   }).join('');
 }
+// One radar per sense, food A solid and food B dashed, on fixed rings, so shapes
+// never rescale as foods change. Values are on the same scale as the bars, but the
+// radius follows the square root of the value: most smell values are small next to
+// a food's one or two strongest families, and would otherwise sit in the centre.
+// A value past the outer ring stops at the rim, with its number written inside.
+function drawRadar(el,labels,A,B,key,mx,rings,R,padX,maxW){
+  const n=labels.length,W=2*(R+padX),Hh=2*R+60,cx=W/2,cy=R+30,va=A[key],vb=B[key];
+  const ang=i=>-Math.PI/2+2*Math.PI*i/n,f=x=>x.toFixed(1);
+  const rad=v=>R*Math.sqrt(Math.min(Math.max(v,0),mx)/mx);
+  const pt=(i,v,r=rad(v))=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+  const poly=vs=>vs.map((v,i)=>pt(i,v).map(f).join(',')).join(' ');
+  let g='';
+  rings.forEach(r=>{
+    g+='<polygon class="ring" points="'+poly(labels.map(()=>r))+'"/>';
+    const m=Math.PI/n,d=rad(r)*Math.cos(m)-7;  // tick sits just inside the ring, between the first two axes
+    g+='<text class="tick" text-anchor="middle" x="'+f(cx+Math.cos(ang(0)+m)*d)+'" y="'+f(cy+Math.sin(ang(0)+m)*d+3)+'">'+r+'</text>';
+  });
+  labels.forEach((l,i)=>{
+    const [x,y]=pt(i,mx),c=Math.cos(ang(i)),sn=Math.sin(ang(i));
+    g+='<line class="ax" x1="'+f(cx)+'" y1="'+f(cy)+'" x2="'+f(x)+'" y2="'+f(y)+'"/>';
+    const lx=cx+c*(R+8),ly=cy+sn*(R+8)+(sn<-0.5?-2:sn>0.5?12:4);
+    g+='<text x="'+f(lx)+'" y="'+f(ly)+'" text-anchor="'+(Math.abs(c)<0.2?'middle':c>0?'start':'end')+'">'+esc(l)+'</text>';
+  });
+  g+='<polygon class="pb" points="'+poly(vb)+'"/><polygon class="pa" points="'+poly(va)+'"/>';
+  const dots=(vs,F,cl)=>vs.map((v,i)=>{const [x,y]=pt(i,v);return '<circle class="'+cl+'" cx="'+f(x)+'" cy="'+f(y)+'" r="3"><title>'+esc(food(F.id)+' · '+labels[i]+': '+fmt(v))+'</title></circle>'}).join('');
+  g+=dots(vb,B,'db')+dots(va,A,'da');
+  // numbers for values past the rim: food A nearer the rim, food B further in
+  [[va,'ta',14],[vb,'tb',28]].forEach(([vs,cl,d])=>vs.forEach((v,i)=>{if(v>mx){const [x,y]=pt(i,0,R-d);g+='<text class="clip '+cl+'" text-anchor="middle" x="'+f(x)+'" y="'+f(y+4)+'">'+fmt(v)+'</text>'}}));
+  const vals=vs=>labels.map((l,i)=>l+' '+fmt(vs[i])).join(t('radar.sep'));
+  const aria=tf('radar.aria',{food:food(A.id),values:vals(va)})+' '+tf('radar.aria',{food:food(B.id),values:vals(vb)});
+  el.innerHTML='<svg class="radar" style="max-width:'+maxW+'px" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="'+esc(aria)+'">'+g+'</svg>';
+}
 function draw(){
   const A=byId[$('fa').value],B=byId[$('fb').value];
   const w=$('mix').value/100,k=$('str').value/100,g=M.g*k,h=k;
@@ -261,6 +311,10 @@ function draw(){
   const sA=sc(A.s,w),sB=sc(B.s,1-w),tA=sc(A.t,w),tB=sc(B.t,1-w);
   const s0=sA.map((x,i)=>x+sB[i]),t0=tA.map((x,i)=>x+tB[i]);
   const dtA=sc(ct(sA),g),dtB=sc(ct(sB),g),dsA=sc(cs(tA),h),dsB=sc(cs(tB),h);
+  $('la').textContent=tf('radar.foodA',{food:food(A.id)});
+  $('lb').textContent=tf('radar.foodB',{food:food(B.id)});
+  drawRadar($('tr'),TL,A,B,'t',10,[1,5,10],90,62,360);
+  drawRadar($('sr'),RL,A,B,'s',15,[1,5,10,15],115,72,480);
   $('tp').innerHTML=rows(TL,t0,dtA,dtB,10);
   $('sp').innerHTML=rows(SL,s0,dsA,dsB,15);
   const pa=$('fa').value,pb=$('fb').value;
@@ -319,6 +373,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
   const b=$('lang');b.textContent=t('lang.switch');b.lang=lang==='zh'?'en':'zh-Hans';
   TL=T.map(x=>t('taste.'+x));SL=S.map(x=>t('smell.'+x));
+  RL=S.map(x=>{const w=t('smellword.'+x);return w.charAt(0).toUpperCase()+w.slice(1)});
   fillSelects();fillPresets();renderHeatmap();renderFit();
 }
 applyLang();

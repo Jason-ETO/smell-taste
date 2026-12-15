@@ -4,7 +4,7 @@
   "title": "Smell and taste mixer",
   "lang.switch": "中文",
   "hero.title": "Smell and taste lift each other along the pairings cooks already use",
-  "hero.lede": "Pick two foods. The bars show each food's five basic tastes and fifteen smell families, then how much each sense pushes on the other. Pairs that often meet in recipes push hardest.",
+  "hero.lede": "Pick two foods. The charts show each food's own five basic tastes and fifteen smell families, then the bars show how much each sense pushes on the other once they are mixed. Pairs that often meet in recipes push hardest.",
   "ctl.foodA": "Food A",
   "ctl.foodB": "Food B",
   "ctl.share": "Share of food A:",
@@ -332,13 +332,21 @@
   "ctl.swap": "Swap A and B",
   "molecule.1068": "Dimethyl sulfide",
   "molecule.440917": "D-Limonene",
-  "molecule.22201": "2,3-Dimethylpyrazine"
+  "molecule.22201": "2,3-Dimethylpyrazine",
+  "single.title": "Each food on its own",
+  "single.lede": "Each food's own five tastes and fifteen smell families, before they are mixed. Rings mark the same scale as the bars below; distance from the centre follows the square root, so small values stay visible.",
+  "combine.title": "How they combine",
+  "combine.lede": "Mixed at the share you set, then each sense pushes on the other.",
+  "radar.foodA": "Food A: {food}",
+  "radar.foodB": "Food B: {food}",
+  "radar.aria": "{food}: {values}.",
+  "radar.sep": ", "
  },
  "zh": {
   "title": "嗅觉与味觉混合器",
   "lang.switch": "English",
   "hero.title": "沿着厨师常用的搭配，嗅觉与味觉相互增强",
-  "hero.lede": "选择两种食物。条形图显示每种食物的五种基本味和十五个气味家族，以及每种感觉对另一种感觉的推动有多大。在食谱中经常同时出现的组合，推动作用最强。",
+  "hero.lede": "选择两种食物。图表先显示每种食物自身的五种基本味和十五个气味家族，条形图再显示混合后每种感觉对另一种感觉的推动有多大。在食谱中经常同时出现的组合，推动作用最强。",
   "ctl.foodA": "食物 A",
   "ctl.foodB": "食物 B",
   "ctl.share": "食物 A 占比：",
@@ -666,6 +674,14 @@
   "ctl.swap": "交换 A 和 B",
   "molecule.1068": "二甲基硫醚",
   "molecule.440917": "D-柠檬烯",
-  "molecule.22201": "2,3-二甲基吡嗪"
+  "molecule.22201": "2,3-二甲基吡嗪",
+  "single.title": "单独看每种食物",
+  "single.lede": "每种食物混合之前自身的五种基本味和十五个气味家族。圆环标出的刻度与下方条形图相同；离中心的距离按平方根计算，让较小的数值也看得清。",
+  "combine.title": "两者如何结合",
+  "combine.lede": "按你设定的比例混合，然后每种感觉推动另一种感觉。",
+  "radar.foodA": "食物 A：{food}",
+  "radar.foodB": "食物 B：{food}",
+  "radar.aria": "{food}：{values}。",
+  "radar.sep": "，"
  }
 }
